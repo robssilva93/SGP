@@ -28,6 +28,8 @@ public class BoloRepository implements InterfaceRepository<Bolo> {
         return dao.listarTodos();
     }
 
+    public List<Bolo> buscarPorNome(String nome) {return dao.buscarPorNome(nome);}
+
     @Override
     public boolean atualizar(Bolo bolo) {
         return dao.atualizar(bolo);

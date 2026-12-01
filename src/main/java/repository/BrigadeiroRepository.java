@@ -28,6 +28,8 @@ public class BrigadeiroRepository implements InterfaceRepository<Brigadeiro>{
         return dao.listarTodos();
     }
 
+    public List<Brigadeiro> buscarPorNome(String nome) {return dao.buscarPorNome(nome);}
+
     @Override
     public boolean atualizar(Brigadeiro brigadeiro) {
         return dao.atualizar(brigadeiro);

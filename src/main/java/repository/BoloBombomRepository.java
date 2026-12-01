@@ -27,6 +27,8 @@ public class BoloBombomRepository implements InterfaceRepository<BoloBombom> {
         return dao.listarTodos();
     }
 
+    public List<BoloBombom> buscarPorNome(String nome) {return dao.buscarPorNome(nome);}
+
     @Override
     public boolean atualizar(BoloBombom boloBombom) {
         return dao.atualizar(boloBombom);

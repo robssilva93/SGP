@@ -301,10 +301,6 @@ public class PedidoDao implements InterfaceDao<Pedido> {
         pedido.setEndereco(rs.getString("endereco"));
         pedido.setDetalhesEspecificos(rs.getString("especificidades"));
 
-        // Carrega os registros filhos automaticamente
-        pedido.setItensPedido(itemPedidoDao.buscarPorPedido(idPedido));
-        pedido.setPagamentos(pagamentoDao.buscarPorPedido(idPedido));
-
         return pedido;
     }
 

@@ -28,6 +28,8 @@ public class BombomRepository implements InterfaceRepository<Bombom> {
         return dao.listarTodos();
     }
 
+    public List<Bombom> buscarPorNome(String nome) {return dao.buscarPorNome(nome);}
+
     @Override
     public boolean atualizar(Bombom bombom) {
         return dao.atualizar(bombom);

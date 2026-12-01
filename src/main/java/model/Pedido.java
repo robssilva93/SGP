@@ -23,7 +23,7 @@ public class Pedido {
 
     public Pedido() {}
 
-    public Pedido(int idCliente, int idFuncionario, LocalDate dataPedido, LocalDate dataAgendada, LocalTime horaAgendada, BigDecimal valorTotal, BigDecimal valorPago, StatusPedido status, TipoAtendimento tipoAtendimento, String endereco, String detalhesEspecificos, List<ItemPedido> itensPedido, List<Pagamento> pagamentos) {
+    public Pedido(int idCliente, int idFuncionario, LocalDate dataPedido, LocalDate dataAgendada, LocalTime horaAgendada, BigDecimal valorTotal, BigDecimal valorPago, StatusPedido status, TipoAtendimento tipoAtendimento, String endereco, String detalhesEspecificos) {
         this.idCliente = idCliente;
         this.idFuncionario = idFuncionario;
         this.dataPedido = dataPedido;
@@ -35,8 +35,6 @@ public class Pedido {
         this.tipoAtendimento = tipoAtendimento;
         this.endereco = endereco;
         this.detalhesEspecificos = detalhesEspecificos;
-        this.itensPedido = itensPedido;
-        this.pagamentos = pagamentos;
     }
 
     public int getIdPedido() {

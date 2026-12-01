@@ -1,5 +1,6 @@
 import dao.*;
 import model.*;
+import repository.PedidoRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,78 +12,90 @@ public class Main {
 
     public static void main(String[] args) {
 
-//        //TESTES PEDIDO
-//        ItemPedidoDao itemPedidoDao = new ItemPedidoDao();
-//        PagamentoDao pagamentoDao = new PagamentoDao();
-//        PedidoDao pedidoDao = new PedidoDao();
+        //TESTES PEDIDO
+        ItemPedidoDao itemPedidoDao = new ItemPedidoDao();
+        PagamentoDao pagamentoDao = new PagamentoDao();
+        PedidoDao pedidoDao = new PedidoDao();
+        PedidoRepository pedidoRepository = new PedidoRepository(pedidoDao, itemPedidoDao, pagamentoDao);
 
-//        List<ItemPedido> listaItens = itemPedidoDao.buscarPorPedido(1);
-//        List<Pagamento> pagamentos = pagamentoDao.buscarPorPedido(1);
-//
-//        //SALVAR
-//        Pedido pedido1 = new Pedido(1, 1, LocalDate.now(), LocalDate.now(), LocalTime.now(), BigDecimal.valueOf(100.0), BigDecimal.valueOf(50.0), StatusPedido.CONFIRMADO, TipoAtendimento.RETIRADA, null, "PEDIDO TESTE", listaItens, pagamentos);
-//        pedidoDao.salvar(pedido1);
-//
-//        System.out.println("BUSCA PEDIDO POR ID");
-//        Optional<Pedido> pedido2 = pedidoDao.buscarPorId(10);
-//        System.out.println(pedido2.get().getIdPedido());
-//        System.out.println(pedido2.get().getIdCliente());
-//        System.out.println(pedido2.get().getIdFuncionario());
-//        System.out.println(pedido2.get().getDataAgendada());
-//        System.out.println(pedido2.get().getDataPedido());
-//        System.out.println(pedido2.get().getHoraAgendada());
-//        System.out.println(pedido2.get().getValorTotal());
-//        System.out.println(pedido2.get().getValorPago());
-//        System.out.println(pedido2.get().getStatus());
-//        System.out.println(pedido2.get().getTipoAtendimento());
-//        System.out.println(pedido2.get().getEndereco());
-//        System.out.println(pedido2.get().getDetalhesEspecificos());
-//        System.out.println("================================");
-//        System.out.println("ITENS PEDIDOS");
-//        System.out.println("================================");
-//        for (ItemPedido ip : pedido2.get().getItensPedido()) {
-//            System.out.println("Id item pedido: "+ip.getIdItem());
-//            System.out.println("Id pedido: "+ip.getIdPedido());
-//            System.out.println("Id produto: "+ip.getIdProduto());
-//            System.out.println("Valor parcial: "+ip.getValorParcial());
-//            System.out.println("Quantidade: "+ip.getQuantidade());
-//            System.out.println("Observações: "+ip.getObservacoes());
-//            System.out.println("================================");
-//        }
-//        System.out.println("================================");
-//        System.out.println("PAGAMENTOS");
-//        System.out.println("================================");
-//        for (Pagamento pag : pagamentos) {
-//            System.out.println("Id pagamento: "+pag.getIdPagamento());
-//            System.out.println("Id pedido: "+pag.getIdPedido());
-//            System.out.println("data pagamento: "+pag.getDataPagamento());
-//            System.out.println("valor pago: "+pag.getValorPago());
-//            System.out.println("comprovante: "+pag.getComprovante());
-//            System.out.println("================================");
-//        }
-//
-//        // LISTAR TODOS
-//        System.out.println("LISTAR TODOS");
-//        List<Pedido> listaP = pedidoDao.listarTodos();
-//        System.out.println("Quantidade de pedidos: " + listaP.size());
-//
-//        // BUSCAR POR CLIENTE
-//        List<Pedido> listaPedidoCliente = pedidoDao.buscarPorCliente(2);
-//        System.out.println("Quantidade de pedidos do cliente 2: " + listaPedidoCliente.size());
-//
-//        // BUSCAR POR STATUS
-//        List<Pedido> listaPedidoStatus = pedidoDao.buscarPorStatus(StatusPedido.CONFIRMADO.name());
-//        System.out.println("Quantidade de pedidos CONFIRMADOS: " + listaPedidoStatus.size());
-//
-//        // ALTERANDO PEDIDO
-//        pedido2.get().setDetalhesEspecificos("PEDIDO TESTE ALTERADO");
-//        pedidoDao.atualizar(pedido2.get());
-//        Optional<Pedido> pedidoRetornado = pedidoDao.buscarPorId(pedido2.get().getIdPedido());
-//        System.out.println("Descrição alterada: "+pedidoRetornado.get().getDetalhesEspecificos());
 
-//        //DELETANDO
-//        boolean deletou = pedidoDao.deletar(10);
-//        System.out.println(deletou);
+        //SALVAR
+        Pedido pedido1 = new Pedido(1, 1, LocalDate.now(), LocalDate.now(), LocalTime.now(), BigDecimal.valueOf(100.0), BigDecimal.valueOf(50.0), StatusPedido.CONFIRMADO, TipoAtendimento.RETIRADA, null, "PEDIDO TESTE");
+        pedidoRepository.salvar(pedido1);
+
+        System.out.println("BUSCA PEDIDO POR ID");
+        Optional<Pedido> pedido2 = pedidoRepository.buscarPorId(18);
+        System.out.println(pedido2.get().getIdPedido());
+        System.out.println(pedido2.get().getIdCliente());
+        System.out.println(pedido2.get().getIdFuncionario());
+        System.out.println(pedido2.get().getDataAgendada());
+        System.out.println(pedido2.get().getDataPedido());
+        System.out.println(pedido2.get().getHoraAgendada());
+        System.out.println(pedido2.get().getValorTotal());
+        System.out.println(pedido2.get().getValorPago());
+        System.out.println(pedido2.get().getStatus());
+        System.out.println(pedido2.get().getTipoAtendimento());
+        System.out.println(pedido2.get().getEndereco());
+        System.out.println(pedido2.get().getDetalhesEspecificos());
+        System.out.println("================================");
+        System.out.println("ITENS PEDIDOS");
+        System.out.println("================================");
+        System.out.println("Tamanho = " + pedido2.get().getItensPedido().size());
+        for (ItemPedido ip : pedido2.get().getItensPedido()) {
+            System.out.println("Id item pedido: "+ip.getIdItem());
+            System.out.println("Id pedido: "+ip.getIdPedido());
+            System.out.println("Id produto: "+ip.getIdProduto());
+            System.out.println("Valor parcial: "+ip.getValorParcial());
+            System.out.println("Quantidade: "+ip.getQuantidade());
+            System.out.println("Observações: "+ip.getObservacoes());
+            System.out.println("================================");
+        }
+        System.out.println("================================");
+        System.out.println("PAGAMENTOS");
+        System.out.println("================================");
+        for (Pagamento pag : pedido2.get().getPagamentos()) {
+            System.out.println("Id pagamento: "+pag.getIdPagamento());
+            System.out.println("Id pedido: "+pag.getIdPedido());
+            System.out.println("data pagamento: "+pag.getDataPagamento());
+            System.out.println("valor pago: "+pag.getValorPago());
+            System.out.println("comprovante: "+pag.getComprovante());
+            System.out.println("================================");
+        }
+
+        // LISTAR TODOS
+        System.out.println("LISTAR TODOS");
+        List<Pedido> listaP = pedidoRepository.listarTodos();
+        System.out.println("Quantidade de pedidos: " + listaP.size());
+        for (Pedido pedido : listaP) {
+            System.out.println("Itens do pedido: "+pedido.getItensPedido().size());
+            System.out.println("Pagamento do pedido: "+pedido.getPagamentos().size());
+        }
+
+        // BUSCAR POR CLIENTE
+        List<Pedido> listaPedidoCliente = pedidoRepository.buscarPorCliente(2);
+        System.out.println("Quantidade de pedidos do cliente 2: " + listaPedidoCliente.size());
+        for (Pedido pedido : listaPedidoCliente) {
+            System.out.println("Itens do pedido: "+pedido.getItensPedido().size());
+            System.out.println("Pagamento do pedido: "+pedido.getPagamentos().size());
+        }
+
+        // BUSCAR POR STATUS
+        List<Pedido> listaPedidoStatus = pedidoRepository.buscarPorStatus(StatusPedido.CONFIRMADO.name());
+        System.out.println("Quantidade de pedidos CONFIRMADOS: " + listaPedidoStatus.size());
+        for (Pedido pedido : listaPedidoStatus) {
+            System.out.println("Itens do pedido: "+pedido.getItensPedido().size());
+            System.out.println("Pagamento do pedido: "+pedido.getPagamentos().size());
+        }
+
+        // ALTERANDO PEDIDO
+        pedido2.get().setDetalhesEspecificos("PEDIDO TESTE ALTERADO");
+        pedidoRepository.atualizar(pedido2.get());
+        Optional<Pedido> pedidoRetornado = pedidoDao.buscarPorId(pedido2.get().getIdPedido());
+        System.out.println("Descrição alterada: "+pedidoRetornado.get().getDetalhesEspecificos());
+
+        //DELETANDO
+        boolean deletou = pedidoDao.deletar(17);
+        System.out.println(deletou);
 
 
 

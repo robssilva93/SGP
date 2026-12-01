@@ -28,6 +28,8 @@ public class ProdutoRepository implements InterfaceRepository<Produto> {
         return dao.listarTodos();
     }
 
+    public List<Produto> buscarPorNome(String nome) {return dao.buscarPorNome(nome);}
+
     @Override
     public boolean atualizar(Produto produto) {
         return dao.atualizar(produto);

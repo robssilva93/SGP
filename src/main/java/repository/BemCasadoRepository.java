@@ -28,6 +28,8 @@ public class BemCasadoRepository implements InterfaceRepository<BemCasado> {
         return dao.listarTodos();
     }
 
+    public List<BemCasado> buscarPorNome(String nome) {return dao.buscarPorNome(nome);}
+
     @Override
     public boolean atualizar(BemCasado bemCasado) {
         return dao.atualizar(bemCasado);
