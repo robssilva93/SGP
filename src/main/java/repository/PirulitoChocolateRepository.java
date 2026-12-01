@@ -1,6 +1,7 @@
 package repository;
 
 import dao.PirulitoChocolateDao;
+import dao.ProdutoDao;
 import model.PirulitoChocolate;
 
 import javax.sql.DataSource;
