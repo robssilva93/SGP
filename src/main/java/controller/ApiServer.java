@@ -11,6 +11,8 @@ public class ApiServer {
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
 
         server.createContext("/api/clientes", new ClienteHandler());
+        server.createContext("/api/funcionarios", new FuncionarioHandler());
+        server.createContext("/api/produtos", new ProdutoHandler());
 
         server.setExecutor(null);
         server.start();

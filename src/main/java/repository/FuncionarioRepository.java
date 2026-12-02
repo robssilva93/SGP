@@ -1,6 +1,7 @@
 package repository;
 
 import dao.FuncionarioDao;
+import model.Cliente;
 import model.Funcionario;
 
 import java.util.List;
@@ -27,6 +28,8 @@ public class FuncionarioRepository implements InterfaceRepository<Funcionario> {
     public List<Funcionario> listarTodos() {
         return dao.listarTodos();
     }
+
+    public List<Funcionario> buscarPorNome(String nome) {return dao.buscarPorNome(nome);}
 
     @Override
     public boolean atualizar(Funcionario funcionario) {

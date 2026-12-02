@@ -1,5 +1,6 @@
 package repository;
 
+import dao.BoloBombomDao;
 import model.BoloBombom;
 
 import java.util.List;
@@ -7,8 +8,8 @@ import java.util.Optional;
 
 public class BoloBombomRepository implements InterfaceRepository<BoloBombom> {
 
-    private final BoloBombomRepository dao;
-    public BoloBombomRepository(BoloBombomRepository dao) {
+    private final BoloBombomDao dao;
+    public BoloBombomRepository(BoloBombomDao dao) {
         this.dao = dao;
     }
 

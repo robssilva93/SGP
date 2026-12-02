@@ -46,6 +46,7 @@ public class Funcionario {
         return cargo;
     }
     public void setCargo(TipoFuncionario cargo) {
+        this.cargo = cargo;
     }
 
 
