@@ -3,7 +3,6 @@ package repository;
 import model.Cliente;
 import dao.ClienteDao;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +24,9 @@ public class ClienteRepository implements InterfaceRepository<Cliente> {
     public List<Cliente> listarTodos() {
         return dao.listarTodos();
     }
+
+    public List<Cliente> buscarPorNome(String nome) {return dao.buscarPorNome(nome);}
+
     @Override
     public boolean atualizar(Cliente cliente) {
         return dao.atualizar(cliente);
