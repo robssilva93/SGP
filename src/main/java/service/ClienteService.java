@@ -13,6 +13,10 @@ public class ClienteService implements InterfaceService<Cliente> {
         this.repo = repo;
     }
 
+    private boolean verificarExistencia(int id) {
+
+        return repo.buscarPorId(id).isPresent();
+    }
     private void validarCliente(Cliente cliente) {
 
         if (cliente == null) {
@@ -57,6 +61,12 @@ public class ClienteService implements InterfaceService<Cliente> {
     public void salvar(Cliente cliente) {
 
         validarCliente(cliente);
+
+        if(verificarExistencia(cliente.getIdCliente())){
+            throw new IllegalArgumentException(
+                    "O cliente já existe"
+            );
+        }
         repo.salvar(cliente);
 
     }
@@ -82,11 +92,20 @@ public class ClienteService implements InterfaceService<Cliente> {
 
         validarCliente(cliente);
 
+        if(!verificarExistencia(cliente.getIdCliente())){
+            return false;
+        }
         return repo.atualizar(cliente);
     }
 
     @Override
     public boolean deletar(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("ID inválido");
+        }
+        if(!verificarExistencia(id)){
+            return false;
+        }
         return repo.deletar(id);
     }
 }
