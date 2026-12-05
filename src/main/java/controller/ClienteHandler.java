@@ -2,25 +2,23 @@ package controller;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-import dao.ClienteDao;
-import model.Cliente;
-import repository.ClienteRepository;
+import dto.ClienteDTO;
+import facade.SgpFacade;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 public class ClienteHandler implements HttpHandler {
 
-    private final ClienteRepository repository;
+    private final SgpFacade facade;
 
-    public ClienteHandler() {
-        this.repository = new ClienteRepository(new ClienteDao());
+    public ClienteHandler(SgpFacade facade) {
+        this.facade = facade;
     }
 
     @Override
@@ -61,17 +59,17 @@ public class ClienteHandler implements HttpHandler {
 
     private void handleGet(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
-        List<Cliente> clientes;
+        List<ClienteDTO> clientes;
 
         if (query != null && query.startsWith("id=")) {
-            int id = Integer.parseInt(query.substring(3));
-            Optional<Cliente> clienteOpt = repository.buscarPorId(id);
+            int id = Integer.parseInt(query.substring("id=".length()));
+            Optional<ClienteDTO> clienteOpt = facade.buscarPorId(id);
             clientes = clienteOpt.map(Collections::singletonList).orElse(Collections.emptyList());
         } else if (query != null && query.startsWith("nome=")) {
-            String nomeBusca = URLDecoder.decode(query.substring(5), StandardCharsets.UTF_8);
-            clientes = repository.buscarPorNome(nomeBusca);
+            String nomeBusca = URLDecoder.decode(query.substring("nome=".length()), StandardCharsets.UTF_8);
+            clientes = facade.buscarPorNome(nomeBusca);
         } else {
-            clientes = repository.listarTodos();
+            clientes = facade.listarTodos();
         }
 
         HttpHelper.enviarJson(exchange, 200, clientes);
@@ -79,29 +77,21 @@ public class ClienteHandler implements HttpHandler {
 
     private void handlePost(HttpExchange exchange) throws IOException {
         try (InputStreamReader reader = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8)) {
-            Cliente novoCliente = HttpHelper.GSON.fromJson(reader, Cliente.class);
-            novoCliente.setDataCadastro(LocalDate.now());
-            repository.salvar(novoCliente);
+            ClienteDTO dto = HttpHelper.GSON.fromJson(reader, ClienteDTO.class);
+            Integer idFuncLogado = HttpHelper.obterIdFuncionarioLogado(exchange);
+
+            facade.salvar(dto);
             HttpHelper.enviarStatus(exchange, 201);
         }
     }
 
     private void handlePut(HttpExchange exchange) throws IOException {
         try (InputStreamReader reader = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8)) {
-            Cliente dadosRecebidos = HttpHelper.GSON.fromJson(reader, Cliente.class);
-            Optional<Cliente> clienteOpt = repository.buscarPorId(dadosRecebidos.getIdCliente());
+            ClienteDTO dto = HttpHelper.GSON.fromJson(reader, ClienteDTO.class);
+            Integer idFuncLogado = HttpHelper.obterIdFuncionarioLogado(exchange);
 
-            if (clienteOpt.isEmpty()) {
-                HttpHelper.enviarStatus(exchange, 404);
-                return;
-            }
-
-            Cliente clienteExistente = clienteOpt.get();
-            clienteExistente.setNome(dadosRecebidos.getNome());
-            clienteExistente.setTelefone(dadosRecebidos.getTelefone());
-
-            boolean atualizado = repository.atualizar(clienteExistente);
-            HttpHelper.enviarStatus(exchange, atualizado ? 200 : 400);
+            boolean atualizado = facade.atualizar(dto);
+            HttpHelper.enviarStatus(exchange, atualizado ? 200 : 404);
         }
     }
 
@@ -114,7 +104,7 @@ public class ClienteHandler implements HttpHandler {
         }
 
         int id = Integer.parseInt(query.substring(3));
-        boolean deletado = repository.deletar(id);
+        boolean deletado = facade.deletar(id);
         HttpHelper.enviarStatus(exchange, deletado ? 200 : 404);
     }
 }

@@ -209,9 +209,6 @@ public class PedidoDao implements InterfaceDao<Pedido> {
         try {
             conexao.setAutoCommit(false);
 
-            itemPedidoDao.deletarPorPedido(id);
-            pagamentoDao.deletarPorPedido(id);
-
             boolean pedidoDeletado = false;
             try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
                 stmt.setInt(1, id);

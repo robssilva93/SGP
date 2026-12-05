@@ -80,6 +80,8 @@ public class PedidoRepository implements InterfaceRepository<Pedido> {
 
     @Override
     public boolean deletar(int id) {
+        itemPedidoDao.deletarPorPedido(id);
+        pagamentoDao.deletarPorPedido(id);
         return pedidoDao.deletar(id);
     }
 }

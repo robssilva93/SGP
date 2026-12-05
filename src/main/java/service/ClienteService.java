@@ -1,12 +1,15 @@
 package service;
 
+import dto.ClienteDTO;
 import model.Cliente;
 import repository.ClienteRepository;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class ClienteService implements InterfaceService<Cliente> {
+public class ClienteService implements InterfaceService<ClienteDTO> {
 
     private final ClienteRepository repo;
     public ClienteService(ClienteRepository repo) {
@@ -39,14 +42,6 @@ public class ClienteService implements InterfaceService<Cliente> {
                     "a data do cadastro é obrigatório."
             );
         }
-        /* if (cliente.getIdCliente() == null {*/
-
-        if (cliente.getIdCliente() <= 0) {
-
-            throw new IllegalArgumentException(
-                    "O id do cliente não pode ser menor ou igual a zero."
-            );
-        }
 
         if (cliente.getTelefone() == null ||
                 cliente.getTelefone().isBlank()) {
@@ -58,44 +53,69 @@ public class ClienteService implements InterfaceService<Cliente> {
     }
 
     @Override
-    public void salvar(Cliente cliente) {
+    public void salvar(ClienteDTO cliente) {
 
-        validarCliente(cliente);
+        Cliente clienteModel = toModel(cliente);
+        clienteModel.setDataCadastro(LocalDate.now());
+
+        validarCliente(clienteModel);
 
         if(verificarExistencia(cliente.getIdCliente())){
             throw new IllegalArgumentException(
                     "O cliente já existe"
             );
         }
-        repo.salvar(cliente);
+        repo.salvar(clienteModel);
 
     }
 
     @Override
-    public Optional<Cliente> buscarPorId(int id) {
+    public Optional<ClienteDTO> buscarPorId(int id) {
+
+        Optional<Cliente> clienteModel = repo.buscarPorId(id);
+        Optional<ClienteDTO> clienteDTO = Optional.of(toDTO(clienteModel.get()));
 
         if (id <= 0) {
             throw new IllegalArgumentException("ID inválido");
         }
 
-        return repo.buscarPorId(id);
+        return clienteDTO;
     }
 
     @Override
-    public List<Cliente> listarTodos() {
+    public List<ClienteDTO> listarTodos() {
 
-        return repo.listarTodos();
+        List<Cliente> listaCliente = repo.listarTodos();
+        List<ClienteDTO> listaClienteDto = new ArrayList<>();
+        for (Cliente c : listaCliente) {
+            listaClienteDto.add(toDTO(c));
+        }
+
+        return listaClienteDto;
+    }
+
+    public List<ClienteDTO> buscarPorNome(String nome) {
+
+        List<Cliente> listaCliente = repo.buscarPorNome(nome);
+        List<ClienteDTO> listaClienteDto = new ArrayList<>();
+        for (Cliente c : listaCliente) {
+            listaClienteDto.add(toDTO(c));
+        }
+
+        return listaClienteDto;
     }
 
     @Override
-    public boolean atualizar(Cliente cliente) {
+    public boolean atualizar(ClienteDTO cliente) {
 
-        validarCliente(cliente);
+        Cliente clienteModel = toModel(cliente);
+        clienteModel.setDataCadastro(LocalDate.now());
+        validarCliente(clienteModel);
 
         if(!verificarExistencia(cliente.getIdCliente())){
             return false;
         }
-        return repo.atualizar(cliente);
+        return repo.atualizar(clienteModel);
     }
 
     @Override
@@ -107,5 +127,25 @@ public class ClienteService implements InterfaceService<Cliente> {
             return false;
         }
         return repo.deletar(id);
+    }
+
+    // Converte DTO (vindo do Handler/Facade) -> Model (para o Repository/DAO)
+    public static Cliente toModel(ClienteDTO dto) {
+        Cliente cliente = new Cliente();
+        cliente.setIdCliente(dto.getIdCliente());
+        cliente.setNome(dto.getNome());
+        cliente.setTelefone(dto.getTelefone());
+        cliente.setDataCadastro(dto.getDataCadastro());
+        return cliente;
+    }
+
+    // Converte Model (vindo do Repository/DAO) -> DTO (para devolver ao Facade/Handler)
+    public static ClienteDTO toDTO(Cliente model) {
+        return new ClienteDTO(
+                model.getIdCliente(),
+                model.getNome(),
+                model.getTelefone(),
+                model.getDataCadastro()
+        );
     }
 }
