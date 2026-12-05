@@ -28,6 +28,10 @@ public class PagamentoRepository implements InterfaceRepository<Pagamento> {
         return dao.listarTodos();
     }
 
+    public List<Pagamento> buscarPorPedido(int idPedido) {
+        return dao.buscarPorPedido(idPedido);
+    }
+
     @Override
     public boolean atualizar(Pagamento pagamento) {
         return dao.atualizar(pagamento);

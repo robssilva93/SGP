@@ -28,6 +28,10 @@ public class ItemPedidoRepository  implements InterfaceRepository<ItemPedido>{
         return dao.listarTodos();
     }
 
+    public List<ItemPedido> buscarPorPedido(int idPedido) {
+        return dao.buscarPorPedido(idPedido);
+    }
+
     @Override
     public boolean atualizar(ItemPedido item) {
         return dao.atualizar(item);

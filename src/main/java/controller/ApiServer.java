@@ -13,6 +13,9 @@ public class ApiServer {
         server.createContext("/api/clientes", new ClienteHandler());
         server.createContext("/api/funcionarios", new FuncionarioHandler());
         server.createContext("/api/produtos", new ProdutoHandler());
+        server.createContext("/api/pedidos", new PedidoHandler());
+        server.createContext("/api/itens-pedido", new ItemPedidoHandler());
+        server.createContext("/api/pagamentos", new PagamentoHandler());
 
         server.setExecutor(null);
         server.start();
