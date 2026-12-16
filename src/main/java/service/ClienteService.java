@@ -1,15 +1,13 @@
 package service;
 
-import dto.ClienteDTO;
 import model.Cliente;
 import repository.ClienteRepository;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class ClienteService implements InterfaceService<ClienteDTO> {
+public class ClienteService implements InterfaceService<Cliente> {
 
     private final ClienteRepository repo;
     public ClienteService(ClienteRepository repo) {
@@ -53,69 +51,40 @@ public class ClienteService implements InterfaceService<ClienteDTO> {
     }
 
     @Override
-    public void salvar(ClienteDTO cliente) {
-
-        Cliente clienteModel = toModel(cliente);
-        clienteModel.setDataCadastro(LocalDate.now());
-
-        validarCliente(clienteModel);
-
-        if(verificarExistencia(cliente.getIdCliente())){
-            throw new IllegalArgumentException(
-                    "O cliente já existe"
-            );
-        }
-        repo.salvar(clienteModel);
-
+    public void salvar(Cliente cliente) {
+        cliente.setDataCadastro(LocalDate.now());
+        validarCliente(cliente);
+        repo.salvar(cliente);
     }
 
     @Override
-    public Optional<ClienteDTO> buscarPorId(int id) {
+    public Optional<Cliente> buscarPorId(int id) {
 
         Optional<Cliente> clienteModel = repo.buscarPorId(id);
-        Optional<ClienteDTO> clienteDTO = Optional.of(toDTO(clienteModel.get()));
 
         if (id <= 0) {
             throw new IllegalArgumentException("ID inválido");
         }
 
-        return clienteDTO;
+        return clienteModel;
     }
 
     @Override
-    public List<ClienteDTO> listarTodos() {
-
-        List<Cliente> listaCliente = repo.listarTodos();
-        List<ClienteDTO> listaClienteDto = new ArrayList<>();
-        for (Cliente c : listaCliente) {
-            listaClienteDto.add(toDTO(c));
-        }
-
-        return listaClienteDto;
+    public List<Cliente> listarTodos() {
+        return repo.listarTodos();
     }
 
-    public List<ClienteDTO> buscarPorNome(String nome) {
-
-        List<Cliente> listaCliente = repo.buscarPorNome(nome);
-        List<ClienteDTO> listaClienteDto = new ArrayList<>();
-        for (Cliente c : listaCliente) {
-            listaClienteDto.add(toDTO(c));
-        }
-
-        return listaClienteDto;
+    public List<Cliente> buscarPorNome(String nome) {
+        return repo.buscarPorNome(nome);
     }
 
     @Override
-    public boolean atualizar(ClienteDTO cliente) {
+    public boolean atualizar(Cliente cliente) {
 
-        Cliente clienteModel = toModel(cliente);
-        clienteModel.setDataCadastro(LocalDate.now());
-        validarCliente(clienteModel);
+        cliente.setDataCadastro(LocalDate.now());
+        validarCliente(cliente);
 
-        if(!verificarExistencia(cliente.getIdCliente())){
-            return false;
-        }
-        return repo.atualizar(clienteModel);
+        return repo.atualizar(cliente);
     }
 
     @Override
@@ -129,23 +98,5 @@ public class ClienteService implements InterfaceService<ClienteDTO> {
         return repo.deletar(id);
     }
 
-    // Converte DTO (vindo do Handler/Facade) -> Model (para o Repository/DAO)
-    public static Cliente toModel(ClienteDTO dto) {
-        Cliente cliente = new Cliente();
-        cliente.setIdCliente(dto.getIdCliente());
-        cliente.setNome(dto.getNome());
-        cliente.setTelefone(dto.getTelefone());
-        cliente.setDataCadastro(dto.getDataCadastro());
-        return cliente;
-    }
 
-    // Converte Model (vindo do Repository/DAO) -> DTO (para devolver ao Facade/Handler)
-    public static ClienteDTO toDTO(Cliente model) {
-        return new ClienteDTO(
-                model.getIdCliente(),
-                model.getNome(),
-                model.getTelefone(),
-                model.getDataCadastro()
-        );
-    }
 }

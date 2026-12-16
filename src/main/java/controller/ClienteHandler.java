@@ -63,13 +63,13 @@ public class ClienteHandler implements HttpHandler {
 
         if (query != null && query.startsWith("id=")) {
             int id = Integer.parseInt(query.substring("id=".length()));
-            Optional<ClienteDTO> clienteOpt = facade.buscarPorId(id);
+            Optional<ClienteDTO> clienteOpt = facade.buscarPorIdCliente(id);
             clientes = clienteOpt.map(Collections::singletonList).orElse(Collections.emptyList());
         } else if (query != null && query.startsWith("nome=")) {
             String nomeBusca = URLDecoder.decode(query.substring("nome=".length()), StandardCharsets.UTF_8);
-            clientes = facade.buscarPorNome(nomeBusca);
+            clientes = facade.buscarPorNomeCliente(nomeBusca);
         } else {
-            clientes = facade.listarTodos();
+            clientes = facade.listarTodosCliente();
         }
 
         HttpHelper.enviarJson(exchange, 200, clientes);
@@ -80,7 +80,7 @@ public class ClienteHandler implements HttpHandler {
             ClienteDTO dto = HttpHelper.GSON.fromJson(reader, ClienteDTO.class);
             Integer idFuncLogado = HttpHelper.obterIdFuncionarioLogado(exchange);
 
-            facade.salvar(dto);
+            facade.salvarCliente(dto);
             HttpHelper.enviarStatus(exchange, 201);
         }
     }
@@ -90,7 +90,7 @@ public class ClienteHandler implements HttpHandler {
             ClienteDTO dto = HttpHelper.GSON.fromJson(reader, ClienteDTO.class);
             Integer idFuncLogado = HttpHelper.obterIdFuncionarioLogado(exchange);
 
-            boolean atualizado = facade.atualizar(dto);
+            boolean atualizado = facade.atualizarCliente(dto);
             HttpHelper.enviarStatus(exchange, atualizado ? 200 : 404);
         }
     }
@@ -104,7 +104,7 @@ public class ClienteHandler implements HttpHandler {
         }
 
         int id = Integer.parseInt(query.substring(3));
-        boolean deletado = facade.deletar(id);
+        boolean deletado = facade.deletarCliente(id);
         HttpHelper.enviarStatus(exchange, deletado ? 200 : 404);
     }
 }

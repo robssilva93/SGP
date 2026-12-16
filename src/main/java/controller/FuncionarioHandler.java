@@ -3,6 +3,8 @@ package controller;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import dao.FuncionarioDao;
+import dto.FuncionarioDTO;
+import facade.SgpFacade;
 import model.Funcionario;
 import repository.FuncionarioRepository;
 
@@ -16,10 +18,10 @@ import java.util.Optional;
 
 public class FuncionarioHandler implements HttpHandler {
 
-    private final FuncionarioRepository repository;
+    private final SgpFacade facade;
 
-    public FuncionarioHandler() {
-        this.repository = new FuncionarioRepository(new FuncionarioDao());
+    public FuncionarioHandler(SgpFacade facade) {
+        this.facade = facade;
     }
 
     @Override
@@ -60,17 +62,17 @@ public class FuncionarioHandler implements HttpHandler {
 
     private void handleGet(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
-        List<Funcionario> funcionarios;
+        List<FuncionarioDTO> funcionarios;
 
         if (query != null && query.startsWith("id=")) {
             int id = Integer.parseInt(query.substring(3));
-            Optional<Funcionario> funcOpt = repository.buscarPorId(id);
+            Optional<FuncionarioDTO> funcOpt = facade.buscarPorIdFuncionario(id);
             funcionarios = funcOpt.map(Collections::singletonList).orElse(Collections.emptyList());
         } else if (query != null && query.startsWith("nome=")) {
             String nomeBusca = URLDecoder.decode(query.substring(5), StandardCharsets.UTF_8);
-            funcionarios = repository.buscarPorNome(nomeBusca);
+            funcionarios = facade.buscarPorNomeFuncionario(nomeBusca);
         } else {
-            funcionarios = repository.listarTodos();
+            funcionarios = facade.listarTodosFuncionario();
         }
 
         HttpHelper.enviarJson(exchange, 200, funcionarios);
@@ -78,8 +80,8 @@ public class FuncionarioHandler implements HttpHandler {
 
     private void handlePost(HttpExchange exchange) throws IOException {
         try (InputStreamReader reader = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8)) {
-            Funcionario novoFuncionario = HttpHelper.GSON.fromJson(reader, Funcionario.class);
-            repository.salvar(novoFuncionario);
+            FuncionarioDTO novoFuncionario = HttpHelper.GSON.fromJson(reader, FuncionarioDTO.class);
+            facade.salvarFuncionario(novoFuncionario);
             HttpHelper.enviarStatus(exchange, 201);
         }
     }
@@ -87,14 +89,14 @@ public class FuncionarioHandler implements HttpHandler {
     private void handlePut(HttpExchange exchange) throws IOException {
         try (InputStreamReader reader = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8)) {
             Funcionario dadosRecebidos = HttpHelper.GSON.fromJson(reader, Funcionario.class);
-            Optional<Funcionario> funcOpt = repository.buscarPorId(dadosRecebidos.getIdFuncionario());
+            Optional<FuncionarioDTO> funcOpt = facade.buscarPorIdFuncionario(dadosRecebidos.getIdFuncionario());
 
             if (funcOpt.isEmpty()) {
                 HttpHelper.enviarStatus(exchange, 404);
                 return;
             }
 
-            Funcionario funcExistente = funcOpt.get();
+            FuncionarioDTO funcExistente = funcOpt.get();
             funcExistente.setNomeFuncionario(dadosRecebidos.getNomeFuncionario());
             funcExistente.setLogin(dadosRecebidos.getLogin());
             funcExistente.setCargo(dadosRecebidos.getCargo());
@@ -104,7 +106,7 @@ public class FuncionarioHandler implements HttpHandler {
                 funcExistente.setSenha(dadosRecebidos.getSenha());
             }
 
-            boolean atualizado = repository.atualizar(funcExistente);
+            boolean atualizado = facade.atualizarFuncionario(funcExistente);
             HttpHelper.enviarStatus(exchange, atualizado ? 200 : 400);
         }
     }
@@ -118,7 +120,7 @@ public class FuncionarioHandler implements HttpHandler {
         }
 
         int id = Integer.parseInt(query.substring(3));
-        boolean deletado = repository.deletar(id);
+        boolean deletado = facade.deletarFuncionario(id);
         HttpHelper.enviarStatus(exchange, deletado ? 200 : 404);
     }
 }
