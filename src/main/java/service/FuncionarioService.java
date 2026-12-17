@@ -1,6 +1,7 @@
 package service;
 
 import model.Funcionario;
+import model.TipoFuncionario;
 import repository.FuncionarioRepository;
 
 import java.util.List;
@@ -32,6 +33,33 @@ public class FuncionarioService implements InterfaceService<Funcionario>{
                     "O nome do funcionário é obrigatório."
             );
         }
+
+        if (funcionario.getNomeFuncionario().length() > 50) {
+
+            throw new IllegalArgumentException(
+                    "O nome do funcionário deve ter menos de 51 caracteres."
+            );
+        }
+
+        if (funcionario.getLogin().length() > 15) {
+
+            throw new IllegalArgumentException(
+                    "O login do funcionário deve ter menos de 16 caracteres."
+            );
+        }
+
+        if (funcionario.getSenha().length() > 255) {
+
+            throw new IllegalArgumentException(
+                    "A senha do funcionário deve ter menos de 256 caracteres."
+            );
+        }
+
+        if (funcionario.getCargo() != TipoFuncionario.GERENTE && funcionario.getCargo() != TipoFuncionario.ATENDENTE) {
+            throw new IllegalArgumentException(
+                    "Cargo inválido. Informe GERENTE ou ATENDENTE."
+            );
+        }
     }
 
     @Override
@@ -42,14 +70,10 @@ public class FuncionarioService implements InterfaceService<Funcionario>{
 
     @Override
     public Optional<Funcionario> buscarPorId(int id) {
-
-        Optional<Funcionario> funcionarioModel = repo.buscarPorId(id);
-
         if (id <= 0) {
             throw new IllegalArgumentException("ID inválido");
         }
-
-        return funcionarioModel;
+        return repo.buscarPorId(id);
     }
 
     @Override

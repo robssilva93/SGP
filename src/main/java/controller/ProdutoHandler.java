@@ -1,33 +1,11 @@
 package controller;
 
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-import dao.BemCasadoDao;
-import dao.BoloBombomDao;
-import dao.BoloDao;
-import dao.BombomDao;
-import dao.BrigadeiroDao;
-import dao.PirulitoChocolateDao;
-import dao.ProdutoDao;
-import model.BemCasado;
-import model.Bolo;
-import model.BoloBombom;
-import model.Bombom;
-import model.Brigadeiro;
-import model.PirulitoChocolate;
-import model.Produto;
-import model.SaborBrigadeiro;
-import repository.BemCasadoRepository;
-import repository.BoloBombomRepository;
-import repository.BoloRepository;
-import repository.BombomRepository;
-import repository.BrigadeiroRepository;
-import repository.PirulitoChocolateRepository;
-import repository.ProdutoRepository;
-
+import dto.*;
+import facade.SgpFacade;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URLDecoder;
@@ -39,22 +17,10 @@ import java.util.Optional;
 
 public class ProdutoHandler implements HttpHandler {
 
-    private final ProdutoRepository produtoRepository;
-    private final BemCasadoRepository bemCasadoRepository;
-    private final BoloRepository boloRepository;
-    private final BoloBombomRepository boloBombomRepository;
-    private final BombomRepository bombomRepository;
-    private final BrigadeiroRepository brigadeiroRepository;
-    private final PirulitoChocolateRepository pirulitoChocolateRepository;
+    private final SgpFacade facade;
 
-    public ProdutoHandler() {
-        this.produtoRepository = new ProdutoRepository(new ProdutoDao());
-        this.bemCasadoRepository = new BemCasadoRepository(new BemCasadoDao());
-        this.boloRepository = new BoloRepository(new BoloDao());
-        this.boloBombomRepository = new BoloBombomRepository(new BoloBombomDao());
-        this.bombomRepository = new BombomRepository(new BombomDao());
-        this.brigadeiroRepository = new BrigadeiroRepository(new BrigadeiroDao());
-        this.pirulitoChocolateRepository = new PirulitoChocolateRepository(new PirulitoChocolateDao());
+    public ProdutoHandler(SgpFacade facade) {
+        this.facade = facade;
     }
 
     @Override
@@ -94,23 +60,23 @@ public class ProdutoHandler implements HttpHandler {
     // === GET: Por ID, Por Nome ou Listar Todos ===
     private void handleGet(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
-        List<Produto> produtos;
+        List<ProdutoDTO> produtos;
 
         if (query != null && query.startsWith("id=")) {
             int id = Integer.parseInt(query.substring(3));
-            Optional<Produto> prodOpt = buscarCompletoPorId(id);
+            Optional<ProdutoDTO> prodOpt = buscarCompletoPorId(id);
             produtos = prodOpt.map(Collections::singletonList).orElse(Collections.emptyList());
         } else if (query != null && query.startsWith("nome=")) {
             String nomeBusca = URLDecoder.decode(query.substring(5), StandardCharsets.UTF_8);
-            produtos = produtoRepository.buscarPorNome(nomeBusca);
+            produtos = facade.buscarPorNomeProduto(nomeBusca);
         } else {
-            produtos = produtoRepository.listarTodos();
+            produtos = facade.listarTodosProduto();
         }
 
         // Converte cada Produto para JsonObject adicionando o discriminador "tipoProduto"
         List<JsonObject> respostaComTipo = new ArrayList<>();
-        for (Produto p : produtos) {
-            Produto completo = buscarCompletoPorId(p.getIdProduto()).orElse(p);
+        for (ProdutoDTO p : produtos) {
+            ProdutoDTO completo = buscarCompletoPorId(p.getIdProduto()).orElse(p);
             JsonObject obj = HttpHelper.GSON.toJsonTree(completo).getAsJsonObject();
             obj.addProperty("tipoProduto", identificarTipo(completo));
             respostaComTipo.add(obj);
@@ -120,35 +86,35 @@ public class ProdutoHandler implements HttpHandler {
     }
 
     // Busca na subclasse específica caso o ProdutoDao base retorne apenas o objeto genérico
-    private Optional<Produto> buscarCompletoPorId(int id) {
-        Optional<Bolo> bolo = boloRepository.buscarPorId(id);
+    private Optional<ProdutoDTO> buscarCompletoPorId(int id) {
+        Optional<BoloDTO> bolo = facade.buscarPorIdBolo(id);
         if (bolo.isPresent()) return Optional.of(bolo.get());
 
-        Optional<Brigadeiro> brig = brigadeiroRepository.buscarPorId(id);
+        Optional<BrigadeiroDTO> brig = facade.buscarPorIdBrigadeiro(id);
         if (brig.isPresent()) return Optional.of(brig.get());
 
-        Optional<BemCasado> bc = bemCasadoRepository.buscarPorId(id);
+        Optional<BemCasadoDTO> bc = facade.buscarPorIdBemCasado(id);
         if (bc.isPresent()) return Optional.of(bc.get());
 
-        Optional<BoloBombom> bb = boloBombomRepository.buscarPorId(id);
+        Optional<BoloBombomDTO> bb = facade.buscarPorIdBoloBombom(id);
         if (bb.isPresent()) return Optional.of(bb.get());
 
-        Optional<Bombom> bombom = bombomRepository.buscarPorId(id);
+        Optional<BombomDTO> bombom = facade.buscarPorIdBombom(id);
         if (bombom.isPresent()) return Optional.of(bombom.get());
 
-        Optional<PirulitoChocolate> pirulito = pirulitoChocolateRepository.buscarPorId(id);
+        Optional<PirulitoChocolateDTO> pirulito = facade.buscarPorIdPirulito(id);
         if (pirulito.isPresent()) return Optional.of(pirulito.get());
 
-        return produtoRepository.buscarPorId(id);
+        return facade.buscarPorIdProduto(id);
     }
 
-    private String identificarTipo(Produto p) {
-        if (p instanceof BemCasado) return "BEM_CASADO";
-        if (p instanceof Bolo) return "BOLO";
-        if (p instanceof BoloBombom) return "BOLO_BOMBOM";
-        if (p instanceof Bombom) return "BOMBOM";
-        if (p instanceof Brigadeiro) return "BRIGADEIRO";
-        if (p instanceof PirulitoChocolate) return "PIRULITO_CHOCOLATE";
+    private String identificarTipo(ProdutoDTO p) {
+        if (p instanceof BemCasadoDTO) return "BEM_CASADO";
+        if (p instanceof BoloDTO) return "BOLO";
+        if (p instanceof BoloBombomDTO) return "BOLO_BOMBOM";
+        if (p instanceof BombomDTO) return "BOMBOM";
+        if (p instanceof BrigadeiroDTO) return "BRIGADEIRO";
+        if (p instanceof PirulitoChocolateDTO) return "PIRULITO_CHOCOLATE";
         return "GENERICO";
     }
 
@@ -159,17 +125,13 @@ public class ProdutoHandler implements HttpHandler {
             String tipo = json.has("tipoProduto") ? json.get("tipoProduto").getAsString() : "GENERICO";
 
             switch (tipo) {
-                case "GENERICO" -> produtoRepository.salvar(HttpHelper.GSON.fromJson(json, Produto.class));
-                case "BEM_CASADO" -> bemCasadoRepository.salvar(HttpHelper.GSON.fromJson(json, BemCasado.class));
-                case "BOLO" -> boloRepository.salvar(HttpHelper.GSON.fromJson(json, Bolo.class));
-                case "BOLO_BOMBOM" -> boloBombomRepository.salvar(HttpHelper.GSON.fromJson(json, BoloBombom.class));
-                case "BOMBOM" -> bombomRepository.salvar(HttpHelper.GSON.fromJson(json, Bombom.class));
-                case "BRIGADEIRO" -> {
-                    Brigadeiro brigadeiro = HttpHelper.GSON.fromJson(json, Brigadeiro.class);
-                    aplicarRegraBrigadeiro(brigadeiro);
-                    brigadeiroRepository.salvar(brigadeiro);
-                }
-                case "PIRULITO_CHOCOLATE" -> pirulitoChocolateRepository.salvar(HttpHelper.GSON.fromJson(json, PirulitoChocolate.class));
+                case "GENERICO" -> facade.salvarProduto(HttpHelper.GSON.fromJson(json, ProdutoDTO.class));
+                case "BEM_CASADO" -> facade.salvarBemCasado(HttpHelper.GSON.fromJson(json, BemCasadoDTO.class));
+                case "BOLO" -> facade.salvarBolo(HttpHelper.GSON.fromJson(json, BoloDTO.class));
+                case "BOLO_BOMBOM" -> facade.salvarBoloBombom(HttpHelper.GSON.fromJson(json, BoloBombomDTO.class));
+                case "BOMBOM" -> facade.salvarBombom(HttpHelper.GSON.fromJson(json, BombomDTO.class));
+                case "BRIGADEIRO" -> facade.salvarBrigadeiro(HttpHelper.GSON.fromJson(json, BrigadeiroDTO.class));
+                case "PIRULITO_CHOCOLATE" -> facade.salvarPirulito(HttpHelper.GSON.fromJson(json, PirulitoChocolateDTO.class));
                 default -> throw new IllegalArgumentException("Tipo de produto inválido: " + tipo);
             }
 
@@ -184,17 +146,13 @@ public class ProdutoHandler implements HttpHandler {
             String tipo = json.has("tipoProduto") ? json.get("tipoProduto").getAsString() : "GENERICO";
 
             boolean atualizado = switch (tipo) {
-                case "GENERICO" -> produtoRepository.atualizar(HttpHelper.GSON.fromJson(json, Produto.class));
-                case "BEM_CASADO" -> bemCasadoRepository.atualizar(HttpHelper.GSON.fromJson(json, BemCasado.class));
-                case "BOLO" -> boloRepository.atualizar(HttpHelper.GSON.fromJson(json, Bolo.class));
-                case "BOLO_BOMBOM" -> boloBombomRepository.atualizar(HttpHelper.GSON.fromJson(json, BoloBombom.class));
-                case "BOMBOM" -> bombomRepository.atualizar(HttpHelper.GSON.fromJson(json, Bombom.class));
-                case "BRIGADEIRO" -> {
-                    Brigadeiro brigadeiro = HttpHelper.GSON.fromJson(json, Brigadeiro.class);
-                    aplicarRegraBrigadeiro(brigadeiro);
-                    yield brigadeiroRepository.atualizar(brigadeiro);
-                }
-                case "PIRULITO_CHOCOLATE" -> pirulitoChocolateRepository.atualizar(HttpHelper.GSON.fromJson(json, PirulitoChocolate.class));
+                case "GENERICO" -> facade.atualizarProduto(HttpHelper.GSON.fromJson(json, ProdutoDTO.class));
+                case "BEM_CASADO" -> facade.atualizarBemCasado(HttpHelper.GSON.fromJson(json, BemCasadoDTO.class));
+                case "BOLO" -> facade.atualizarBolo(HttpHelper.GSON.fromJson(json, BoloDTO.class));
+                case "BOLO_BOMBOM" -> facade.atualizarBoloBombom(HttpHelper.GSON.fromJson(json, BoloBombomDTO.class));
+                case "BOMBOM" -> facade.atualizarBombom(HttpHelper.GSON.fromJson(json, BombomDTO.class));
+                case "BRIGADEIRO" -> facade.atualizarBrigadeiro(HttpHelper.GSON.fromJson(json, BrigadeiroDTO.class));
+                case "PIRULITO_CHOCOLATE" -> facade.atualizarPirulito(HttpHelper.GSON.fromJson(json, PirulitoChocolateDTO.class));
                 default -> throw new IllegalArgumentException("Tipo de produto inválido: " + tipo);
             };
 
@@ -212,40 +170,32 @@ public class ProdutoHandler implements HttpHandler {
         }
 
         int id = Integer.parseInt(query.substring(3));
-        Optional<Produto> produtoOpt = buscarCompletoPorId(id);
+        Optional<ProdutoDTO> produtoOpt = buscarCompletoPorId(id);
 
         if (produtoOpt.isEmpty()) {
             HttpHelper.enviarStatus(exchange, 404);
             return;
         }
 
-        Produto produto = produtoOpt.get();
+        ProdutoDTO produto = produtoOpt.get();
         boolean deletado;
 
-        if (produto instanceof BemCasado) {
-            deletado = bemCasadoRepository.deletar(id);
-        } else if (produto instanceof Bolo) {
-            deletado = boloRepository.deletar(id);
-        } else if (produto instanceof BoloBombom) {
-            deletado = boloBombomRepository.deletar(id);
-        } else if (produto instanceof Bombom) {
-            deletado = bombomRepository.deletar(id);
-        } else if (produto instanceof Brigadeiro) {
-            deletado = brigadeiroRepository.deletar(id);
-        } else if (produto instanceof PirulitoChocolate) {
-            deletado = pirulitoChocolateRepository.deletar(id);
+        if (produto instanceof BemCasadoDTO) {
+            deletado = facade.deletarBemCasado(id);
+        } else if (produto instanceof BoloDTO) {
+            deletado = facade.deletarBolo(id);
+        } else if (produto instanceof BoloBombomDTO) {
+            deletado = facade.deletarBoloBombom(id);
+        } else if (produto instanceof BombomDTO) {
+            deletado = facade.deletarBombom(id);
+        } else if (produto instanceof BrigadeiroDTO) {
+            deletado = facade.deletarBrigadeiro(id);
+        } else if (produto instanceof PirulitoChocolateDTO) {
+            deletado = facade.deletarPirulito(id);
         } else {
-            deletado = produtoRepository.deletar(id);
+            deletado = facade.deletarProduto(id);
         }
 
         HttpHelper.enviarStatus(exchange, deletado ? 200 : 404);
-    }
-
-    private void aplicarRegraBrigadeiro(Brigadeiro brigadeiro) {
-        if (brigadeiro.isPersonalizado()) {
-            brigadeiro.setSaborBrigadeiro(SaborBrigadeiro.LEITE_NINHO);
-        } else {
-            brigadeiro.setTema(null);
-        }
     }
 }

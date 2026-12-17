@@ -34,6 +34,20 @@ public class ClienteService implements InterfaceService<Cliente> {
             );
         }
 
+        if (cliente.getNome().length() > 50) {
+
+            throw new IllegalArgumentException(
+                    "O nome do cliente deve ter menos de 51 caracteres."
+            );
+        }
+
+        if (cliente.getTelefone().length() > 15) {
+
+            throw new IllegalArgumentException(
+                    "O telefone do cliente deve ter menos de 16 caracteres. (xx) xxxxx-xxxx"
+            );
+        }
+
         if (cliente.getDataCadastro() == null ) {
 
             throw new IllegalArgumentException(
@@ -59,14 +73,10 @@ public class ClienteService implements InterfaceService<Cliente> {
 
     @Override
     public Optional<Cliente> buscarPorId(int id) {
-
-        Optional<Cliente> clienteModel = repo.buscarPorId(id);
-
         if (id <= 0) {
             throw new IllegalArgumentException("ID inválido");
         }
-
-        return clienteModel;
+        return repo.buscarPorId(id);
     }
 
     @Override
