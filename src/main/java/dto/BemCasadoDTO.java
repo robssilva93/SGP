@@ -9,11 +9,12 @@ public class BemCasadoDTO extends ProdutoDTO {
 
     }
 
-    public BemCasadoDTO(int idBemCasado, String nome, String descricao, BigDecimal precoUnidade) {
+    public BemCasadoDTO(int idBemCasado, String nome, String descricao, BigDecimal precoUnidade, BigDecimal precoFinal) {
         this.idProduto = idBemCasado;
         this.nome = nome;
         this.descricao = descricao;
         this.precoUnidade = precoUnidade;
+        this.precoFinal = precoFinal;
     }
 
     public BigDecimal getPrecoUnidade() {

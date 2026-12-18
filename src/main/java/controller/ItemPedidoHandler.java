@@ -2,9 +2,8 @@ package controller;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-import dao.ItemPedidoDao;
-import model.ItemPedido;
-import repository.ItemPedidoRepository;
+import dto.ItemPedidoDTO;
+import facade.SgpFacade;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -15,10 +14,10 @@ import java.util.Optional;
 
 public class ItemPedidoHandler implements HttpHandler {
 
-    private final ItemPedidoRepository repository;
+    private final SgpFacade facade;
 
-    public ItemPedidoHandler() {
-        this.repository = new ItemPedidoRepository(new ItemPedidoDao());
+    public ItemPedidoHandler(SgpFacade facade) {
+        this.facade = facade;
     }
 
     @Override
@@ -57,17 +56,17 @@ public class ItemPedidoHandler implements HttpHandler {
 
     private void handleGet(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
-        List<ItemPedido> itens;
+        List<ItemPedidoDTO> itens;
 
         if (query != null && query.startsWith("id=")) {
             int id = Integer.parseInt(query.substring("id=".length()));
-            Optional<ItemPedido> itemOpt = repository.buscarPorId(id);
+            Optional<ItemPedidoDTO> itemOpt = facade.buscarPorIdItemPedido(id);
             itens = itemOpt.map(Collections::singletonList).orElse(Collections.emptyList());
         } else if (query != null && query.startsWith("idPedido=")) {
             int idPedido = Integer.parseInt(query.substring("idPedido=".length()));
-            itens = repository.buscarPorPedido(idPedido);
+            itens = facade.buscarPorPedidoItemPedido(idPedido);
         } else {
-            itens = repository.listarTodos();
+            itens = facade.listarTodosItemPedido();
         }
 
         HttpHelper.enviarJson(exchange, 200, itens);
@@ -75,30 +74,29 @@ public class ItemPedidoHandler implements HttpHandler {
 
     private void handlePost(HttpExchange exchange) throws IOException {
         try (InputStreamReader reader = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8)) {
-            ItemPedido novoItem = HttpHelper.GSON.fromJson(reader, ItemPedido.class);
-            repository.salvar(novoItem);
+            ItemPedidoDTO novoItem = HttpHelper.GSON.fromJson(reader, ItemPedidoDTO.class);
+            facade.salvarItemPedido(novoItem);
             HttpHelper.enviarStatus(exchange, 201);
         }
     }
 
     private void handlePut(HttpExchange exchange) throws IOException {
         try (InputStreamReader reader = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8)) {
-            ItemPedido dadosRecebidos = HttpHelper.GSON.fromJson(reader, ItemPedido.class);
-            Optional<ItemPedido> itemOpt = repository.buscarPorId(dadosRecebidos.getIdItem());
+            ItemPedidoDTO dadosRecebidos = HttpHelper.GSON.fromJson(reader, ItemPedidoDTO.class);
+            Optional<ItemPedidoDTO> itemOpt = facade.buscarPorIdItemPedido(dadosRecebidos.getIdItem());
 
             if (itemOpt.isEmpty()) {
                 HttpHelper.enviarStatus(exchange, 404);
                 return;
             }
 
-            ItemPedido itemExistente = itemOpt.get();
+            ItemPedidoDTO itemExistente = itemOpt.get();
             itemExistente.setIdPedido(dadosRecebidos.getIdPedido());
             itemExistente.setIdProduto(dadosRecebidos.getIdProduto());
             itemExistente.setQuantidade(dadosRecebidos.getQuantidade());
-            itemExistente.setValorParcial(dadosRecebidos.getValorParcial());
             itemExistente.setObservacoes(dadosRecebidos.getObservacoes());
 
-            boolean atualizado = repository.atualizar(itemExistente);
+            boolean atualizado = facade.atualizarItemPedido(itemExistente);
             HttpHelper.enviarStatus(exchange, atualizado ? 200 : 400);
         }
     }
@@ -112,7 +110,7 @@ public class ItemPedidoHandler implements HttpHandler {
         }
 
         int id = Integer.parseInt(query.substring(3));
-        boolean deletado = repository.deletar(id);
+        boolean deletado = facade.deletarItemPedido(id);
         HttpHelper.enviarStatus(exchange, deletado ? 200 : 404);
     }
 }

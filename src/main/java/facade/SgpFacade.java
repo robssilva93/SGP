@@ -18,8 +18,11 @@ public class SgpFacade {
     private final BrigadeiroService brigadeiroService;
     private final PirulitoChocolateService pirulitoChocolateService;
     private final BoloService boloService;
+    private final ItemPedidoService itemPedidoService;
+    private final PagamentoService pagamentoService;
+    private final PedidoService pedidoService;
 
-    public SgpFacade(ClienteService clienteService, FuncionarioService funcionarioService, ProdutoService produtoService, BemCasadoService bemCasadoService, BoloBombomService boloBombomService, BombomService bombomService, BrigadeiroService brigadeiroService, PirulitoChocolateService pirulitoChocolateService, BoloService boloService) {
+    public SgpFacade(ClienteService clienteService, FuncionarioService funcionarioService, ProdutoService produtoService, BemCasadoService bemCasadoService, BoloBombomService boloBombomService, BombomService bombomService, BrigadeiroService brigadeiroService, PirulitoChocolateService pirulitoChocolateService, BoloService boloService, ItemPedidoService itemPedidoService, PagamentoService pagamentoService, PedidoService pedidoService) {
         this.clienteService = clienteService;
         this.funcionarioService = funcionarioService;
         this.produtoService = produtoService;
@@ -29,6 +32,9 @@ public class SgpFacade {
         this.brigadeiroService = brigadeiroService;
         this.pirulitoChocolateService = pirulitoChocolateService;
         this.boloService = boloService;
+        this.itemPedidoService = itemPedidoService;
+        this.pagamentoService = pagamentoService;
+        this.pedidoService = pedidoService;
     }
 
     //CLIENTE
@@ -230,7 +236,8 @@ public class SgpFacade {
                 model.getIdProduto(),
                 model.getNome(),
                 model.getDescricao(),
-                model.getPrecoUnidade()
+                model.getPrecoUnidade(),
+                model.getPrecoFinal()
         );
     }
 
@@ -285,7 +292,8 @@ public class SgpFacade {
                 model.getDescricao(),
                 model.getTipoMassa(),
                 model.getTipoRecheio(),
-                model.getPrecoUnidade()
+                model.getPrecoUnidade(),
+                model.getPrecoFinal()
         );
     }
 
@@ -340,7 +348,8 @@ public class SgpFacade {
                 model.getDescricao(),
                 model.getSaborBombom(),
                 model.getTipoRecheio(),
-                model.getPrecoUnidade()
+                model.getPrecoUnidade(),
+                model.getPrecoFinal()
         );
     }
 
@@ -397,7 +406,8 @@ public class SgpFacade {
                 model.isPersonalizado(),
                 model.getTema(),
                 model.getSaborBrigadeiro(),
-                model.getPrecoUnidade()
+                model.getPrecoUnidade(),
+                model.getPrecoFinal()
         );
     }
 
@@ -450,7 +460,8 @@ public class SgpFacade {
                 model.getNome(),
                 model.getDescricao(),
                 model.getSaborPirulito(),
-                model.getPrecoUnidade()
+                model.getPrecoUnidade(),
+                model.getPrecoFinal()
         );
     }
 
@@ -513,7 +524,196 @@ public class SgpFacade {
                 model.getTipoCobertura(),
                 model.getAndares(),
                 model.getPrecoDiametro(),
-                model.getTipoRecheio()
+                model.getTipoRecheio(),
+                model.getPrecoFinal()
+        );
+    }
+
+    //ITEM PEDIDO
+    public void salvarItemPedido(ItemPedidoDTO itemPedidoDTO) {
+        ItemPedido itemPedido = toModelItemPedido(itemPedidoDTO);
+        itemPedidoService.salvar(itemPedido);
+    }
+    public Optional<ItemPedidoDTO> buscarPorIdItemPedido(int id) {
+        return itemPedidoService.buscarPorId(id).map(SgpFacade::toDTOItemPedido);
+    }
+    public List<ItemPedidoDTO> listarTodosItemPedido() {
+        List<ItemPedido> listaIp = itemPedidoService.listarTodos();
+        List<ItemPedidoDTO> listaIpDto = new ArrayList<>();
+        for (ItemPedido ip : listaIp) {
+            listaIpDto.add(toDTOItemPedido(ip));
+        }
+        return listaIpDto;
+    }
+    public List<ItemPedidoDTO> buscarPorPedidoItemPedido(int idPedido) {
+        List<ItemPedido> listaIp = itemPedidoService.buscarPorPedido(idPedido);
+        List<ItemPedidoDTO> listaIpDto = new ArrayList<>();
+        for (ItemPedido ip : listaIp) {
+            listaIpDto.add(toDTOItemPedido(ip));
+        }
+        return listaIpDto;
+    }
+    public boolean atualizarItemPedido(ItemPedidoDTO itemPedidoDTO) {
+        ItemPedido itemPedido = toModelItemPedido(itemPedidoDTO);
+        return itemPedidoService.atualizar(itemPedido);
+    }
+    public boolean deletarItemPedido(int id) {
+        return itemPedidoService.deletar(id);
+    }
+
+
+    // CONVERSÕES DE ITEM PEDIDO
+    public static ItemPedido toModelItemPedido(ItemPedidoDTO dto) {
+        ItemPedido itemPedido = new ItemPedido();
+        itemPedido.setIdItem(dto.getIdItem());
+        itemPedido.setIdPedido(dto.getIdPedido());
+        itemPedido.setIdProduto(dto.getIdProduto());
+        itemPedido.setQuantidade(dto.getQuantidade());
+        itemPedido.setObservacoes(dto.getObservacoes());
+        return itemPedido;
+    }
+    public static ItemPedidoDTO toDTOItemPedido(ItemPedido model) {
+        return new ItemPedidoDTO(
+                model.getIdItem(),
+                model.getIdPedido(),
+                model.getIdProduto(),
+                model.getQuantidade(),
+                model.getObservacoes(),
+                model.getValorParcial()
+        );
+    }
+
+    //PAGAMENTO
+    public void salvarPagamento(PagamentoDTO pagamentoDTO) {
+        Pagamento pagamento = toModelPagamento(pagamentoDTO);
+        pagamentoService.salvar(pagamento);
+    }
+    public Optional<PagamentoDTO> buscarPorIdPagamento(int id) {
+        return pagamentoService.buscarPorId(id).map(SgpFacade::toDTOPagamento);
+    }
+    public List<PagamentoDTO> listarTodosPagamento() {
+        List<Pagamento> listaPag = pagamentoService.listarTodos();
+        List<PagamentoDTO> listaPagDto = new ArrayList<>();
+        for (Pagamento pag : listaPag) {
+            listaPagDto.add(toDTOPagamento(pag));
+        }
+        return listaPagDto;
+    }
+    public List<PagamentoDTO> buscarPorPedidoPagamento(int idPedido) {
+        List<Pagamento> listaPag = pagamentoService.buscarPorPedido(idPedido);
+        List<PagamentoDTO> listaPagDto = new ArrayList<>();
+        for (Pagamento pag : listaPag) {
+            listaPagDto.add(toDTOPagamento(pag));
+        }
+        return listaPagDto;
+    }
+    public boolean atualizarPagamento(PagamentoDTO pagamentoDTO) {
+        Pagamento pagamento = toModelPagamento(pagamentoDTO);
+        return pagamentoService.atualizar(pagamento);
+    }
+    public boolean deletarPagamento(int id) {
+        return pagamentoService.deletar(id);
+    }
+
+
+    // CONVERSÕES PAGAMENTO
+    public static Pagamento toModelPagamento(PagamentoDTO dto) {
+        Pagamento pagamento = new Pagamento();
+        pagamento.setIdPagamento(dto.getIdPagamento());
+        pagamento.setIdPedido(dto.getIdPedido());
+        pagamento.setValorPago(dto.getValorPago());
+        pagamento.setDataPagamento(dto.getDataPagamento());
+        pagamento.setComprovante(dto.getComprovante());
+        return pagamento;
+    }
+    public static PagamentoDTO toDTOPagamento(Pagamento model) {
+        return new PagamentoDTO(
+                model.getIdPagamento(),
+                model.getIdPedido(),
+                model.getValorPago(),
+                model.getDataPagamento(),
+                model.getComprovante()
+        );
+    }
+
+    //PEDIDO
+    public void salvarPedido(PedidoDTO pedidoDTO) {
+        Pedido pedido = toModelPedido(pedidoDTO);
+        pedidoService.salvar(pedido);
+    }
+    public Optional<PedidoDTO> buscarPorIdPedido(int id) {
+        return pedidoService.buscarPorId(id).map(SgpFacade::toDTOPedido);
+    }
+    public List<PedidoDTO> listarTodosPedido() {
+        List<Pedido> listaPed = pedidoService.listarTodos();
+        List<PedidoDTO> listaPedDto = new ArrayList<>();
+        for (Pedido p : listaPed) {
+            listaPedDto.add(toDTOPedido(p));
+        }
+        return listaPedDto;
+    }
+    public List<PedidoDTO> buscarPorClientePedido(int idCliente) {
+        List<Pedido> listaPed = pedidoService.buscarPorCliente(idCliente);
+        List<PedidoDTO> listaPedDto = new ArrayList<>();
+        for (Pedido p : listaPed) {
+            listaPedDto.add(toDTOPedido(p));
+        }
+        return listaPedDto;
+    }
+
+    public List<PedidoDTO> buscarPorStatusPedido(String status) {
+        List<Pedido> listaPed = pedidoService.buscarPorStatus(status);
+        List<PedidoDTO> listaPedDto = new ArrayList<>();
+        for (Pedido p : listaPed) {
+            listaPedDto.add(toDTOPedido(p));
+        }
+        return listaPedDto;
+    }
+
+    public boolean atualizarPedido(PedidoDTO pedidoDTO) {
+        Pedido pedido = toModelPedido(pedidoDTO);
+        return pedidoService.atualizar(pedido);
+    }
+    public boolean deletarPedido(int id) {
+        return pedidoService.deletar(id);
+    }
+
+
+    // CONVERSÕES PEDIDO
+    public static Pedido toModelPedido(PedidoDTO dto) {
+        Pedido pedido = new Pedido();
+        pedido.setIdPedido(dto.getIdPedido());
+        pedido.setIdCliente(dto.getIdCliente());
+        pedido.setIdFuncionario(dto.getIdFuncionario());
+        pedido.setDataPedido(dto.getDataPedido());
+        pedido.setDataAgendada(dto.getDataAgendada());
+        pedido.setHoraAgendada(dto.getHoraAgendada());
+        pedido.setValorTotal(dto.getValorTotal());
+        pedido.setValorPago(dto.getValorPago());
+        pedido.setStatus(dto.getStatus());
+        pedido.setTipoAtendimento(dto.getTipoAtendimento());
+        pedido.setEndereco(dto.getEndereco());
+        pedido.setDetalhesEspecificos(dto.getDetalhesEspecificos());
+        pedido.setItensPedido(dto.getItensPedido());
+        pedido.setPagamentos(dto.getPagamentos());
+        return pedido;
+    }
+    public static PedidoDTO toDTOPedido(Pedido model) {
+        return new PedidoDTO(
+                model.getIdPedido(),
+                model.getIdCliente(),
+                model.getIdFuncionario(),
+                model.getDataPedido(),
+                model.getDataAgendada(),
+                model.getHoraAgendada(),
+                model.getValorTotal(),
+                model.getValorPago(),
+                model.getStatus(),
+                model.getTipoAtendimento(),
+                model.getEndereco(),
+                model.getDetalhesEspecificos(),
+                model.getItensPedido(),
+                model.getPagamentos()
         );
     }
 }

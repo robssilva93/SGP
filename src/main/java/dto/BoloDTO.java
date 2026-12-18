@@ -21,7 +21,7 @@ public class BoloDTO extends ProdutoDTO {
 
     }
 
-    public BoloDTO(int idBrigadeiro, String nome, String descricao, float diametro, float peso, TipoMassa tipoMassa, TipoCobertura tipoCobertura, int andares, BigDecimal precoDiametro, TipoRecheio tipoRecheio) {
+    public BoloDTO(int idBrigadeiro, String nome, String descricao, float diametro, float peso, TipoMassa tipoMassa, TipoCobertura tipoCobertura, int andares, BigDecimal precoDiametro, TipoRecheio tipoRecheio, BigDecimal precoFinal) {
         this.idProduto = idBrigadeiro;
         this.nome = nome;
         this.descricao = descricao;
@@ -32,6 +32,7 @@ public class BoloDTO extends ProdutoDTO {
         this.andares = andares;
         this.precoDiametro = precoDiametro;
         this.tipoRecheio = tipoRecheio;
+        this.precoFinal = precoFinal;
     }
 
     public float getDiametro() {

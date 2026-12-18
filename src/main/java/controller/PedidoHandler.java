@@ -4,6 +4,8 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import connectionFactory.ConnectionFactory;
 import dao.PedidoDao;
+import dto.PedidoDTO;
+import facade.SgpFacade;
 import model.Pedido;
 import model.StatusPedido;
 import repository.PedidoRepository;
@@ -23,15 +25,10 @@ import java.util.Optional;
 
 public class PedidoHandler implements HttpHandler {
 
-    private final PedidoRepository repository;
+    private final SgpFacade facade;
 
-    public PedidoHandler() {
-        Connection conn = ConnectionFactory.getConnection();
-        this.repository = new PedidoRepository(
-                new PedidoDao(conn),
-                new ItemPedidoDao(conn),
-                new PagamentoDao(conn)
-        );
+    public PedidoHandler(SgpFacade facade) {
+        this.facade = facade;
     }
 
     @Override
@@ -70,23 +67,23 @@ public class PedidoHandler implements HttpHandler {
 
     private void handleGet(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
-        List<Pedido> pedidos;
+        List<PedidoDTO> pedidos;
 
         if (query != null && query.startsWith("id=")) {
             int id = Integer.parseInt(query.substring("id=".length()));
-            Optional<Pedido> pedidoOpt = repository.buscarPorId(id);
+            Optional<PedidoDTO> pedidoOpt = facade.buscarPorIdPedido(id);
             pedidos = pedidoOpt.map(Collections::singletonList).orElse(Collections.emptyList());
 
         } else if (query != null && query.startsWith("idCliente=")) {
             int idCliente = Integer.parseInt(query.substring("idCliente=".length()));
-            pedidos = repository.buscarPorCliente(idCliente);
+            pedidos = facade.buscarPorClientePedido(idCliente);
 
         } else if (query != null && query.startsWith("status=")) {
             String statusStr = query.substring("status=".length()).toUpperCase();
-            pedidos = repository.buscarPorStatus(StatusPedido.valueOf(statusStr).name());
+            pedidos = facade.buscarPorStatusPedido(StatusPedido.valueOf(statusStr).name());
 
         } else {
-            pedidos = repository.listarTodos();
+            pedidos = facade.listarTodosPedido();
         }
 
         HttpHelper.enviarJson(exchange, 200, pedidos);
@@ -94,7 +91,7 @@ public class PedidoHandler implements HttpHandler {
 
     private void handlePost(HttpExchange exchange) throws IOException {
         try (InputStreamReader reader = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8)) {
-            Pedido novoPedido = HttpHelper.GSON.fromJson(reader, Pedido.class);
+            PedidoDTO novoPedido = HttpHelper.GSON.fromJson(reader, PedidoDTO.class);
 
             if (novoPedido.getDataPedido() == null) {
                 novoPedido.setDataPedido(LocalDate.now());
@@ -103,22 +100,22 @@ public class PedidoHandler implements HttpHandler {
                 novoPedido.setValorPago(BigDecimal.ZERO);
             }
 
-            repository.salvar(novoPedido);
+            facade.salvarPedido(novoPedido);
             HttpHelper.enviarStatus(exchange, 201);
         }
     }
 
     private void handlePut(HttpExchange exchange) throws IOException {
         try (InputStreamReader reader = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8)) {
-            Pedido dadosRecebidos = HttpHelper.GSON.fromJson(reader, Pedido.class);
-            Optional<Pedido> pedidoOpt = repository.buscarPorId(dadosRecebidos.getIdPedido());
+            PedidoDTO dadosRecebidos = HttpHelper.GSON.fromJson(reader, PedidoDTO.class);
+            Optional<PedidoDTO> pedidoOpt = facade.buscarPorIdPedido(dadosRecebidos.getIdPedido());
 
             if (pedidoOpt.isEmpty()) {
                 HttpHelper.enviarStatus(exchange, 404);
                 return;
             }
 
-            Pedido pedidoExistente = pedidoOpt.get();
+            PedidoDTO pedidoExistente = pedidoOpt.get();
             pedidoExistente.setIdCliente(dadosRecebidos.getIdCliente());
             pedidoExistente.setIdFuncionario(dadosRecebidos.getIdFuncionario());
             pedidoExistente.setDataAgendada(dadosRecebidos.getDataAgendada());
@@ -130,7 +127,7 @@ public class PedidoHandler implements HttpHandler {
             pedidoExistente.setEndereco(dadosRecebidos.getEndereco());
             pedidoExistente.setDetalhesEspecificos(dadosRecebidos.getDetalhesEspecificos());
 
-            boolean atualizado = repository.atualizar(pedidoExistente);
+            boolean atualizado = facade.atualizarPedido(pedidoExistente);
             HttpHelper.enviarStatus(exchange, atualizado ? 200 : 400);
         }
     }
@@ -144,7 +141,7 @@ public class PedidoHandler implements HttpHandler {
         }
 
         int id = Integer.parseInt(query.substring("id=".length()));
-        boolean deletado = repository.deletar(id);
+        boolean deletado = facade.deletarPedido(id);
         HttpHelper.enviarStatus(exchange, deletado ? 200 : 404);
     }
 }

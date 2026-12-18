@@ -17,7 +17,7 @@ public class BrigadeiroDTO extends ProdutoDTO {
 
     }
 
-    public BrigadeiroDTO(int idBrigadeiro, String nome, String descricao, boolean personalizado, String tema, SaborBrigadeiro saborBrigadeiro, BigDecimal precoUnidade) {
+    public BrigadeiroDTO(int idBrigadeiro, String nome, String descricao, boolean personalizado, String tema, SaborBrigadeiro saborBrigadeiro, BigDecimal precoUnidade, BigDecimal precoFinal) {
         this.idProduto = idBrigadeiro;
         this.nome = nome;
         this.descricao = descricao;
@@ -25,6 +25,7 @@ public class BrigadeiroDTO extends ProdutoDTO {
         this.tema = tema;
         this.saborBrigadeiro = saborBrigadeiro;
         this.precoUnidade = precoUnidade;
+        this.precoFinal = precoFinal;
     }
 
     public boolean isPersonalizado() {

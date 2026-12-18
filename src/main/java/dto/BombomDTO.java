@@ -16,13 +16,14 @@ public class BombomDTO extends ProdutoDTO {
 
     }
 
-    public BombomDTO(int idBombom, String nome, String descricao, Sabor saborBombom, TipoRecheio tipoRecheio, BigDecimal precoUnidade) {
+    public BombomDTO(int idBombom, String nome, String descricao, Sabor saborBombom, TipoRecheio tipoRecheio, BigDecimal precoUnidade, BigDecimal precoFinal) {
         this.idProduto = idBombom;
         this.nome = nome;
         this.descricao = descricao;
         this.saborBombom = saborBombom;
         this.tipoRecheio = tipoRecheio;
         this.precoUnidade = precoUnidade;
+        this.precoFinal = precoFinal;
     }
 
     public Sabor getSaborBombom() {

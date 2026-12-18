@@ -19,9 +19,9 @@ public class ApiServer {
         server.createContext("/api/clientes", new ClienteHandler(facade));
         server.createContext("/api/funcionarios", new FuncionarioHandler(facade));
         server.createContext("/api/produtos", new ProdutoHandler(facade));
-        server.createContext("/api/pedidos", new PedidoHandler());
-        server.createContext("/api/itens-pedido", new ItemPedidoHandler());
-        server.createContext("/api/pagamentos", new PagamentoHandler());
+        server.createContext("/api/pedidos", new PedidoHandler(facade));
+        server.createContext("/api/itens-pedido", new ItemPedidoHandler(facade));
+        server.createContext("/api/pagamentos", new PagamentoHandler(facade));
 
         server.setExecutor(null);
         server.start();
@@ -56,6 +56,15 @@ public class ApiServer {
         BoloDao boloDao = new BoloDao();
         BoloRepository boloRepository = new BoloRepository(boloDao);
         BoloService boloService = new BoloService(boloRepository);
-        return new SgpFacade(clienteService, funcionarioService, produtoService, bemCasadoService, boloBombomService, bombomService, brigadeiroService, pirulitoChocolateService, boloService);
+        ItemPedidoDao itemPedidoDao = new ItemPedidoDao();
+        ItemPedidoRepository itemPedidoRepository = new ItemPedidoRepository(itemPedidoDao);
+        ItemPedidoService itemPedidoService = new ItemPedidoService(itemPedidoRepository);
+        PagamentoDao pagamentoDao = new PagamentoDao();
+        PagamentoRepository pagamentoRepository = new PagamentoRepository(pagamentoDao);
+        PagamentoService pagamentoService = new PagamentoService(pagamentoRepository);
+        PedidoDao pedidoDao = new PedidoDao();
+        PedidoRepository pedidoRepository = new PedidoRepository(pedidoDao, itemPedidoDao, pagamentoDao);
+        PedidoService pedidoService = new PedidoService(pedidoRepository);
+        return new SgpFacade(clienteService, funcionarioService, produtoService, bemCasadoService, boloBombomService, bombomService, brigadeiroService, pirulitoChocolateService, boloService, itemPedidoService, pagamentoService, pedidoService);
     }
 }

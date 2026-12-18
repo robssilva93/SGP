@@ -3,6 +3,8 @@ package controller;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import dao.PagamentoDao;
+import dto.PagamentoDTO;
+import facade.SgpFacade;
 import model.Pagamento;
 import repository.PagamentoRepository;
 
@@ -16,10 +18,10 @@ import java.util.Optional;
 
 public class PagamentoHandler implements HttpHandler {
 
-    private final PagamentoRepository repository;
+    private final SgpFacade facade;
 
-    public PagamentoHandler() {
-        this.repository = new PagamentoRepository(new PagamentoDao());
+    public PagamentoHandler(SgpFacade facade) {
+        this.facade = facade;
     }
 
     @Override
@@ -58,17 +60,17 @@ public class PagamentoHandler implements HttpHandler {
 
     private void handleGet(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
-        List<Pagamento> pagamentos;
+        List<PagamentoDTO> pagamentos;
 
         if (query != null && query.startsWith("id=")) {
             int id = Integer.parseInt(query.substring("id=".length()));
-            Optional<Pagamento> pagOpt = repository.buscarPorId(id);
+            Optional<PagamentoDTO> pagOpt = facade.buscarPorIdPagamento(id);
             pagamentos = pagOpt.map(Collections::singletonList).orElse(Collections.emptyList());
         } else if (query != null && query.startsWith("idPedido=")) {
             int idPedido = Integer.parseInt(query.substring("idPedido=".length()));
-            pagamentos = repository.buscarPorPedido(idPedido);
+            pagamentos = facade.buscarPorPedidoPagamento(idPedido);
         } else {
-            pagamentos = repository.listarTodos();
+            pagamentos = facade.listarTodosPagamento();
         }
 
         HttpHelper.enviarJson(exchange, 200, pagamentos);
@@ -76,34 +78,34 @@ public class PagamentoHandler implements HttpHandler {
 
     private void handlePost(HttpExchange exchange) throws IOException {
         try (InputStreamReader reader = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8)) {
-            Pagamento novoPagamento = HttpHelper.GSON.fromJson(reader, Pagamento.class);
+            PagamentoDTO novoPagamento = HttpHelper.GSON.fromJson(reader, PagamentoDTO.class);
 
             if (novoPagamento.getDataPagamento() == null) {
                 novoPagamento.setDataPagamento(LocalDate.now());
             }
 
-            repository.salvar(novoPagamento);
+            facade.salvarPagamento(novoPagamento);
             HttpHelper.enviarStatus(exchange, 201);
         }
     }
 
     private void handlePut(HttpExchange exchange) throws IOException {
         try (InputStreamReader reader = new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8)) {
-            Pagamento dadosRecebidos = HttpHelper.GSON.fromJson(reader, Pagamento.class);
-            Optional<Pagamento> pagOpt = repository.buscarPorId(dadosRecebidos.getIdPagamento());
+            PagamentoDTO dadosRecebidos = HttpHelper.GSON.fromJson(reader, PagamentoDTO.class);
+            Optional<PagamentoDTO> pagOpt = facade.buscarPorIdPagamento(dadosRecebidos.getIdPagamento());
 
             if (pagOpt.isEmpty()) {
                 HttpHelper.enviarStatus(exchange, 404);
                 return;
             }
 
-            Pagamento pagExistente = pagOpt.get();
+            PagamentoDTO pagExistente = pagOpt.get();
             pagExistente.setIdPedido(dadosRecebidos.getIdPedido());
             pagExistente.setValorPago(dadosRecebidos.getValorPago());
             pagExistente.setDataPagamento(dadosRecebidos.getDataPagamento());
             pagExistente.setComprovante(dadosRecebidos.getComprovante());
 
-            boolean atualizado = repository.atualizar(pagExistente);
+            boolean atualizado = facade.atualizarPagamento(pagExistente);
             HttpHelper.enviarStatus(exchange, atualizado ? 200 : 400);
         }
     }
@@ -117,7 +119,7 @@ public class PagamentoHandler implements HttpHandler {
         }
 
         int id = Integer.parseInt(query.substring("id=".length()));
-        boolean deletado = repository.deletar(id);
+        boolean deletado = facade.deletarPagamento(id);
         HttpHelper.enviarStatus(exchange, deletado ? 200 : 404);
     }
 }
