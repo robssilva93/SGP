@@ -11,19 +11,12 @@ import java.util.Optional;
 public class PedidoDao implements InterfaceDao<Pedido> {
 
     private Connection conexao;
-    private ItemPedidoDao itemPedidoDao;
-    private PagamentoDao pagamentoDao;
+    private final ItemPedidoDao itemPedidoDao;
+    private final PagamentoDao pagamentoDao;
 
     // 1. Construtor VAZIO (uso padrão)
     public PedidoDao() {
         this.conexao = ConnectionFactory.getConnection();
-        this.itemPedidoDao = new ItemPedidoDao(this.conexao);
-        this.pagamentoDao = new PagamentoDao(this.conexao);
-    }
-
-    // 2. Construtor COM PARÂMETRO (compartilhamento de conexão)
-    public PedidoDao(Connection conexao) {
-        this.conexao = conexao;
         this.itemPedidoDao = new ItemPedidoDao(this.conexao);
         this.pagamentoDao = new PagamentoDao(this.conexao);
     }

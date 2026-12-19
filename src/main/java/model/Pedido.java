@@ -23,20 +23,6 @@ public class Pedido {
 
     public Pedido() {}
 
-    public Pedido(int idCliente, int idFuncionario, LocalDate dataPedido, LocalDate dataAgendada, LocalTime horaAgendada, BigDecimal valorTotal, BigDecimal valorPago, StatusPedido status, TipoAtendimento tipoAtendimento, String endereco, String detalhesEspecificos) {
-        this.idCliente = idCliente;
-        this.idFuncionario = idFuncionario;
-        this.dataPedido = dataPedido;
-        this.dataAgendada = dataAgendada;
-        this.horaAgendada = horaAgendada;
-        this.valorTotal = valorTotal;
-        this.valorPago = valorPago;
-        this.status = status;
-        this.tipoAtendimento = tipoAtendimento;
-        this.endereco = endereco;
-        this.detalhesEspecificos = detalhesEspecificos;
-    }
-
     public int getIdPedido() {
         return idPedido;
     }

@@ -1,6 +1,5 @@
 package dto;
 
-import model.SaborBrigadeiro;
 import model.TipoCobertura;
 import model.TipoMassa;
 import model.TipoRecheio;
@@ -16,10 +15,6 @@ public class BoloDTO extends ProdutoDTO {
     private int andares;
     private BigDecimal precoDiametro;
     private TipoRecheio tipoRecheio;
-
-    public BoloDTO() {
-
-    }
 
     public BoloDTO(int idBrigadeiro, String nome, String descricao, float diametro, float peso, TipoMassa tipoMassa, TipoCobertura tipoCobertura, int andares, BigDecimal precoDiametro, TipoRecheio tipoRecheio, BigDecimal precoFinal) {
         this.idProduto = idBrigadeiro;

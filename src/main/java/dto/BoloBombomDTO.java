@@ -10,10 +10,6 @@ public class BoloBombomDTO extends ProdutoDTO{
     private TipoRecheio tipoRecheio;
     private BigDecimal precoUnidade;
 
-    public BoloBombomDTO() {
-
-    }
-
     public BoloBombomDTO(int idBoloBombom, String nome, String descricao, TipoMassa tipoMassa, TipoRecheio tipoRecheio, BigDecimal precoUnidade, BigDecimal precoFinal) {
         this.idProduto = idBoloBombom;
         this.nome = nome;

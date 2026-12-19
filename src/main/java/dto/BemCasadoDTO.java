@@ -5,10 +5,6 @@ import java.math.BigDecimal;
 public class BemCasadoDTO extends ProdutoDTO {
     private BigDecimal precoUnidade;
 
-    public BemCasadoDTO() {
-
-    }
-
     public BemCasadoDTO(int idBemCasado, String nome, String descricao, BigDecimal precoUnidade, BigDecimal precoFinal) {
         this.idProduto = idBemCasado;
         this.nome = nome;

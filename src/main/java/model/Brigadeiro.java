@@ -10,23 +10,6 @@ public class Brigadeiro extends Produto{
 
     public Brigadeiro() {}
 
-    public Brigadeiro(String nome, BigDecimal precoFinal, String descricao, boolean personalizado, String tema, SaborBrigadeiro saborBrigadeiro, BigDecimal precoUnidade) {
-        this.nome = nome;
-        this.precoFinal = precoFinal;
-        this.descricao = descricao;
-        this.personalizado = personalizado;
-
-        if (this.personalizado) {
-            this.tema=tema;
-        }else{this.tema = null;}
-
-        if (this.personalizado) {
-            this.saborBrigadeiro = SaborBrigadeiro.LEITE_NINHO;
-        }else{ this.saborBrigadeiro = saborBrigadeiro;}
-
-        this.precoUnidade = precoUnidade;
-
-    }
     public boolean isPersonalizado() {
         return personalizado;
     }

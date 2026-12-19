@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public class FuncionarioDao implements InterfaceDao<Funcionario>{
 
-    private Connection conexao;
+    private final Connection conexao;
 
     public FuncionarioDao() {
         this.conexao = ConnectionFactory.getConnection();

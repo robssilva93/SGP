@@ -11,8 +11,6 @@ public class PagamentoDTO {
     private LocalDate dataPagamento;
     private String comprovante;
 
-    public PagamentoDTO(){}
-
     public PagamentoDTO(int idPagamento, int idPedido, BigDecimal valorPago, LocalDate dataPagamento, String comprovante) {
         this.idPagamento = idPagamento;
         this.idPedido = idPedido;

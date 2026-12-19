@@ -19,12 +19,6 @@ public class BemCasadoDao implements InterfaceDao<BemCasado> {
         this.produtoDao = new ProdutoDao(this.conexao);
     }
 
-    // 2. Construtor COM PARÂMETRO (compartilhamento de conexão)
-    public BemCasadoDao(Connection conexao) {
-        this.conexao = conexao;
-        this.produtoDao = new ProdutoDao(this.conexao);
-    }
-
     @Override
     public void salvar(BemCasado bemCasado) {
         String sqlBemCasado = "INSERT INTO bem_casado (id_produto, preco_unitario) VALUES (?, ?)";

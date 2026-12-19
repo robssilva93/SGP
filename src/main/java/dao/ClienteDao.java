@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public class ClienteDao implements InterfaceDao<Cliente> {
 
-    private Connection conexao;
+    private final Connection conexao;
 
     public ClienteDao() {
         this.conexao = ConnectionFactory.getConnection();

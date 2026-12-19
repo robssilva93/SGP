@@ -11,13 +11,6 @@ public class ItemPedido {
     private String observacoes;
 
     public ItemPedido(){}
-    public ItemPedido(int idPedido, int idProduto, int quantidade, BigDecimal valorParcial, String observacoes) {
-        this.idPedido = idPedido;
-        this.idProduto = idProduto;
-        this.quantidade = quantidade;
-        this.valorParcial = valorParcial;
-        this.observacoes = observacoes;
-    }
 
     public int getIdItem() {
         return idItem;

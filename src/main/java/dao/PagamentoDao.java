@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public class PagamentoDao implements InterfaceDao<Pagamento> {
 
-    private Connection conexao;
+    private final Connection conexao;
 
     // 1. Construtor VAZIO (uso padrão)
     public PagamentoDao() {

@@ -2,12 +2,9 @@ package controller;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-import dao.FuncionarioDao;
 import dto.FuncionarioDTO;
 import facade.SgpFacade;
 import model.Funcionario;
-import repository.FuncionarioRepository;
-
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URLDecoder;

@@ -12,13 +12,6 @@ public class Pagamento {
 
     public Pagamento() {}
 
-    public Pagamento(int idPedido, BigDecimal valorPago, LocalDate dataPagamento, String comprovante) {
-        this.idPedido = idPedido;
-        this.valorPago = valorPago;
-        this.dataPagamento = dataPagamento;
-        this.comprovante = comprovante;
-    }
-
     public int getIdPagamento() {
         return idPagamento;
     }

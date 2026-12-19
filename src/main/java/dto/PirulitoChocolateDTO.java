@@ -9,10 +9,6 @@ public class PirulitoChocolateDTO extends ProdutoDTO {
     private Sabor saborPirulito;
     private BigDecimal precoUnidade;
 
-    public PirulitoChocolateDTO(){
-
-    }
-
     public PirulitoChocolateDTO(int idPirulito, String nome, String descricao, Sabor saborPirulito, BigDecimal precoUnidade, BigDecimal precoFinal) {
         this.idProduto = idPirulito;
         this.nome = nome;

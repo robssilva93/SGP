@@ -27,8 +27,6 @@ public class PedidoDTO {
     private List<ItemPedido> itensPedido;
     private List<Pagamento> pagamentos;
 
-    public PedidoDTO(){}
-
     public PedidoDTO(int idPedido, int idCliente, int idFuncionario, LocalDate dataPedido, LocalDate dataAgendada, LocalTime horaAgendada, BigDecimal valorTotal, BigDecimal valorPago, StatusPedido status, TipoAtendimento tipoAtendimento, String endereco, String detalhesEspecificos, List<ItemPedido> itensPedido, List<Pagamento> pagamentos) {
         this.idPedido = idPedido;
         this.idCliente = idCliente;

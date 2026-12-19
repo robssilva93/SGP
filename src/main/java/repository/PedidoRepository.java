@@ -31,10 +31,14 @@ public class PedidoRepository implements InterfaceRepository<Pedido> {
     @Override
     public Optional<Pedido> buscarPorId(int id) {
         Optional<Pedido> pedido = pedidoDao.buscarPorId(id);
-        List<ItemPedido> listaItemPedido = itemPedidoDao.buscarPorPedido(id);
-        List<Pagamento> listaPagamento = pagamentoDao.buscarPorPedido(id);
-        pedido.get().setItensPedido(listaItemPedido);
-        pedido.get().setPagamentos(listaPagamento);
+
+        if (pedido.isPresent()) {
+            List<ItemPedido> listaItemPedido = itemPedidoDao.buscarPorPedido(id);
+            List<Pagamento> listaPagamento = pagamentoDao.buscarPorPedido(id);
+
+            pedido.get().setItensPedido(listaItemPedido);
+            pedido.get().setPagamentos(listaPagamento);
+        }
 
         return pedido;
     }

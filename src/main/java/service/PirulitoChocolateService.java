@@ -1,11 +1,8 @@
 package service;
 
-import model.Brigadeiro;
 import model.PirulitoChocolate;
 import model.Sabor;
-import model.SaborBrigadeiro;
 import repository.PirulitoChocolateRepository;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;

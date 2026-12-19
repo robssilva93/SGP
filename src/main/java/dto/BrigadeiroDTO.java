@@ -1,9 +1,6 @@
 package dto;
 
-import model.Sabor;
 import model.SaborBrigadeiro;
-import model.TipoRecheio;
-
 import java.math.BigDecimal;
 
 public class BrigadeiroDTO extends ProdutoDTO {
@@ -12,10 +9,6 @@ public class BrigadeiroDTO extends ProdutoDTO {
     private String tema;
     private SaborBrigadeiro saborBrigadeiro;
     private BigDecimal precoUnidade;
-
-    public BrigadeiroDTO() {
-
-    }
 
     public BrigadeiroDTO(int idBrigadeiro, String nome, String descricao, boolean personalizado, String tema, SaborBrigadeiro saborBrigadeiro, BigDecimal precoUnidade, BigDecimal precoFinal) {
         this.idProduto = idBrigadeiro;

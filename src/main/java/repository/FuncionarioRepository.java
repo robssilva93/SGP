@@ -1,9 +1,7 @@
 package repository;
 
 import dao.FuncionarioDao;
-import model.Cliente;
 import model.Funcionario;
-
 import java.util.List;
 import java.util.Optional;
 

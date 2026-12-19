@@ -4,7 +4,6 @@ import dao.ProdutoDao;
 import model.ItemPedido;
 import model.Produto;
 import repository.ItemPedidoRepository;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -54,10 +53,20 @@ public class ItemPedidoService implements InterfaceService<ItemPedido> {
     @Override
     public void salvar(ItemPedido itemPedido) {
         ProdutoDao produtoDao = new ProdutoDao();
-        Produto produto = produtoDao.buscarPorId(itemPedido.getIdProduto()).get();
-        itemPedido.setValorParcial(produto.getPrecoFinal().multiply(BigDecimal.valueOf(itemPedido.getQuantidade())));
-        validarItemPedido(itemPedido);
-        repo.salvar(itemPedido);
+        Optional<Produto> produto = produtoDao.buscarPorId(itemPedido.getIdProduto());
+
+        if (produto.isPresent()) {
+            Produto p = produto.get();
+
+            itemPedido.setValorParcial(
+                    p.getPrecoFinal().multiply(BigDecimal.valueOf(itemPedido.getQuantidade()))
+            );
+
+            validarItemPedido(itemPedido);
+            repo.salvar(itemPedido);
+        } else {
+            throw new IllegalArgumentException("Produto não encontrado.");
+        }
     }
 
     @Override
@@ -80,10 +89,22 @@ public class ItemPedidoService implements InterfaceService<ItemPedido> {
     @Override
     public boolean atualizar(ItemPedido itemPedido) {
         ProdutoDao produtoDao = new ProdutoDao();
-        Produto produto = produtoDao.buscarPorId(itemPedido.getIdProduto()).get();
-        itemPedido.setValorParcial(produto.getPrecoFinal().multiply(BigDecimal.valueOf(itemPedido.getQuantidade())));
-        validarItemPedido(itemPedido);
-        return repo.atualizar(itemPedido);
+
+        Optional<Produto> produto = produtoDao.buscarPorId(itemPedido.getIdProduto());
+
+        if (produto.isPresent()) {
+            Produto p = produto.get();
+
+            itemPedido.setValorParcial(
+                    p.getPrecoFinal().multiply(BigDecimal.valueOf(itemPedido.getQuantidade()))
+            );
+
+            validarItemPedido(itemPedido);
+
+            return repo.atualizar(itemPedido);
+        } else {
+            throw new IllegalArgumentException("Produto não encontrado.");
+        }
     }
 
     @Override

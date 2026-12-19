@@ -2,22 +2,13 @@ package controller;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-import connectionFactory.ConnectionFactory;
-import dao.PedidoDao;
 import dto.PedidoDTO;
 import facade.SgpFacade;
-import model.Pedido;
 import model.StatusPedido;
-import repository.PedidoRepository;
-import dao.ItemPedidoDao;
-import dao.PagamentoDao;
-import dao.PedidoDao;
-
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;

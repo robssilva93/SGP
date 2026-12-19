@@ -122,6 +122,10 @@ public class PedidoService implements InterfaceService<Pedido> {
 
     @Override
     public void salvar(Pedido pedido) {
+        //REGRA DE ATENDIMENTO DE PEDIDO
+        if (pedido.getTipoAtendimento() == TipoAtendimento.RETIRADA) {
+            pedido.setEndereco("-");
+        }
         preencherValoresStatus(pedido);
         validarPedido(pedido);
         repo.salvar(pedido);
@@ -150,6 +154,10 @@ public class PedidoService implements InterfaceService<Pedido> {
 
     @Override
     public boolean atualizar(Pedido pedido) {
+        //REGRA DE ATENDIMENTO DE PEDIDO
+        if (pedido.getTipoAtendimento() == TipoAtendimento.RETIRADA) {
+            pedido.setEndereco("-");
+        }
         preencherValoresStatus(pedido);
         validarPedido(pedido);
         return repo.atualizar(pedido);

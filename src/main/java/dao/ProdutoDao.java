@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public class ProdutoDao implements InterfaceDao<Produto> {
 
-    private Connection conexao;
+    private final Connection conexao;
 
     // A conexão é injetada via construtor
     public ProdutoDao() {

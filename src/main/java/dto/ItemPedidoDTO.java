@@ -11,10 +11,6 @@ public class ItemPedidoDTO {
     private String observacoes;
     private BigDecimal valorParcial;
 
-    public ItemPedidoDTO() {
-
-    }
-
     public ItemPedidoDTO(int idItem, int idPedido, int idProduto, int quantidade, String observacoes, BigDecimal valorParcial) {
         this.idItem = idItem;
         this.idPedido = idPedido;

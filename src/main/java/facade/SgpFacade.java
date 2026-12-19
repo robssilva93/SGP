@@ -82,7 +82,8 @@ public class SgpFacade {
         return new ClienteDTO(
                 model.getIdCliente(),
                 model.getNome(),
-                model.getTelefone()
+                model.getTelefone(),
+                model.getDataCadastro()
         );
     }
 
