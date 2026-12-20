@@ -107,6 +107,7 @@ public class PedidoHandler implements HttpHandler {
             }
 
             PedidoDTO pedidoExistente = pedidoOpt.get();
+            pedidoExistente.setIdPedido(dadosRecebidos.getIdPedido());
             pedidoExistente.setIdCliente(dadosRecebidos.getIdCliente());
             pedidoExistente.setIdFuncionario(dadosRecebidos.getIdFuncionario());
             pedidoExistente.setDataAgendada(dadosRecebidos.getDataAgendada());
@@ -118,10 +119,16 @@ public class PedidoHandler implements HttpHandler {
             pedidoExistente.setEndereco(dadosRecebidos.getEndereco());
             pedidoExistente.setDetalhesEspecificos(dadosRecebidos.getDetalhesEspecificos());
 
+            // Repassa as listas vindas do React diretamente para a Facade/Service
+            pedidoExistente.setItensPedido(dadosRecebidos.getItensPedido());
+            pedidoExistente.setPagamentos(dadosRecebidos.getPagamentos());
+
             boolean atualizado = facade.atualizarPedido(pedidoExistente);
             HttpHelper.enviarStatus(exchange, atualizado ? 200 : 400);
         }
     }
+
+
 
     private void handleDelete(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();

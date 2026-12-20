@@ -107,6 +107,14 @@ public class PedidoService implements InterfaceService<Pedido> {
     }
 
     private void preencherValoresStatus(Pedido pedido) {
+        if (pedido.getValorTotal() == null) {
+            pedido.setValorTotal(BigDecimal.ZERO);
+        }
+
+        if (pedido.getValorPago() == null) {
+            pedido.setValorPago(BigDecimal.ZERO);
+        }
+
         if (pedido.getItensPedido() != null && pedido.getPagamentos() != null) {
             BigDecimal valorPedido = calcularValorTotalPedido(pedido);
             BigDecimal totalPago = calcularValorPago(pedido);
